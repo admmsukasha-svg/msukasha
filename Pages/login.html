@@ -49,6 +49,12 @@
           <p>Login with Others</p>
           <div id="google-signin-button" class="social-button"></div>
           <button type="button" id="facebook-login-button" class="social-button" data-social="Facebook"><span class="facebook-f">f</span> Login with Facebook</button>
+          <button type="button" id="x-login-button" class="social-button" disabled><span class="facebook-f">X</span> Login with X</button>
+          <form id="x-email-form" class="auth-form" hidden>
+            <p>X profile verified. Enter your email to finish creating your account.</p>
+            <div class="auth-field"><i class="fa-regular fa-envelope" aria-hidden="true"></i><input id="x-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="Email address" aria-label="Email address" required></div>
+            <button type="submit" class="auth-submit">CONTINUE WITH X</button>
+          </form>
         </div>
       </section>
 
@@ -72,6 +78,8 @@
     const accountType = document.getElementById('r-account-type');
     const companyGroup = document.getElementById('r-company-group');
     const cityGroup = document.getElementById('r-city-group');
+    const xLoginButton = document.getElementById('x-login-button');
+    const xEmailForm = document.getElementById('x-email-form');
     const params = new URLSearchParams(window.location.search);
     const next = params.get('next');
     if (params.get('accountType') === 'seller' || next === 'seller-dashboard.html') accountType.value = 'seller';
@@ -255,6 +263,127 @@
     });
 
     window.addEventListener('load', function () { initializeFacebookSignIn(); });
+
+    function toBase64Url(bytes) {
+      return btoa(String.fromCharCode.apply(null, Array.from(bytes)))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function randomOAuthValue() {
+      const bytes = new Uint8Array(32);
+      crypto.getRandomValues(bytes);
+      return toBase64Url(bytes);
+    }
+
+    async function initializeXLogin() {
+      try {
+        const config = await apiFetch('/api/x-client-id');
+        if (!config.clientId || !config.redirectUri) {
+          xLoginButton.disabled = true;
+          return;
+        }
+        xLoginButton.addEventListener('click', async function () {
+          xLoginButton.disabled = true;
+          try {
+            const state = randomOAuthValue();
+            const verifier = randomOAuthValue();
+            const challengeBytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+            const challenge = toBase64Url(new Uint8Array(challengeBytes));
+            sessionStorage.setItem('msukasha_x_state', state);
+            sessionStorage.setItem('msukasha_x_verifier', verifier);
+            sessionStorage.setItem('msukasha_x_return_to', returnTo);
+
+            const authorizeUrl = new URL('https://x.com/i/oauth2/authorize');
+            authorizeUrl.search = new URLSearchParams({
+              response_type: 'code',
+              client_id: config.clientId,
+              redirect_uri: config.redirectUri,
+              scope: 'users.read',
+              state,
+              code_challenge: challenge,
+              code_challenge_method: 'S256'
+            });
+            window.location.assign(authorizeUrl.toString());
+          } catch (error) {
+            xLoginButton.disabled = false;
+            showMessage(error.message || 'Could not start X sign-in.', true);
+          }
+        });
+      } catch (error) {
+        xLoginButton.disabled = true;
+        console.warn('Could not load X login configuration.', error);
+      }
+    }
+
+    async function completeXLogin() {
+      const query = new URLSearchParams(window.location.search);
+      if (query.has('error')) {
+        showMessage('X sign-in was cancelled or denied.', true);
+        window.history.replaceState(null, '', window.location.pathname);
+        return;
+      }
+      if (!query.has('code')) return;
+
+      const expectedState = sessionStorage.getItem('msukasha_x_state');
+      const verifier = sessionStorage.getItem('msukasha_x_verifier');
+      const receivedState = query.get('state');
+      sessionStorage.removeItem('msukasha_x_state');
+      sessionStorage.removeItem('msukasha_x_verifier');
+      window.history.replaceState(null, '', window.location.pathname);
+      if (!expectedState || !verifier || receivedState !== expectedState) {
+        showMessage('X sign-in could not be verified. Please try again.', true);
+        return;
+      }
+
+      showMessage('Signing in with X...', false);
+      xLoginButton.disabled = true;
+      try {
+        const config = await apiFetch('/api/x-client-id');
+        const result = await apiXLogin({
+          code: query.get('code'),
+          codeVerifier: verifier,
+          redirectUri: config.redirectUri
+        });
+        if (result.requiresEmail) {
+          sessionStorage.setItem('msukasha_x_registration_token', result.registrationToken);
+          xEmailForm.hidden = false;
+          showMessage('', false);
+          return;
+        }
+        const destination = sessionStorage.getItem('msukasha_x_return_to') || returnTo;
+        sessionStorage.removeItem('msukasha_x_return_to');
+        window.location.href = destination;
+      } catch (error) {
+        xLoginButton.disabled = false;
+        showMessage(error.message || 'Could not sign in with X.', true);
+      }
+    }
+
+    xEmailForm.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (!xEmailForm.reportValidity()) return;
+      const email = document.getElementById('x-email').value.trim();
+      if (!matchesPendingAdEmail(email)) return;
+      const button = xEmailForm.querySelector('button[type="submit"]');
+      button.disabled = true;
+      showMessage('Creating your account...', false);
+      try {
+        const registrationToken = sessionStorage.getItem('msukasha_x_registration_token');
+        await apiXRegister(registrationToken, email);
+        sessionStorage.removeItem('msukasha_x_registration_token');
+        const destination = sessionStorage.getItem('msukasha_x_return_to') || returnTo;
+        sessionStorage.removeItem('msukasha_x_return_to');
+        window.location.href = destination;
+      } catch (error) {
+        button.disabled = false;
+        showMessage(error.message || 'Could not create your X account.', true);
+      }
+    });
+
+    window.addEventListener('load', function () {
+      initializeXLogin();
+      completeXLogin();
+    });
 
     loginForm.addEventListener('submit', async function (event) {
       event.preventDefault();

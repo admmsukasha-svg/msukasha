@@ -219,6 +219,45 @@ async function apiFacebookLogin(accessToken) {
   return auth;
 }
 
+async function apiXLogin({ code, codeVerifier, redirectUri }) {
+  const data = await apiFetch("/api/auth/x", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code, codeVerifier, redirectUri })
+  });
+  if (data.requiresEmail && data.registrationToken) return data;
+  const auth = normalizeAuthResult(data);
+  if (!auth.token || !auth.user) {
+    throw new Error("X sign-in did not return an account and sign-in token.");
+  }
+  setToken(auth.token);
+  setUser(auth.user);
+  if (auth.user.uid) {
+    await syncCartFromDB(auth.user.uid);
+    await syncWishlistFromDB(auth.user.uid);
+  }
+  return auth;
+}
+
+async function apiXRegister(registrationToken, email) {
+  const data = await apiFetch("/api/auth/x/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ registrationToken, email })
+  });
+  const auth = normalizeAuthResult(data);
+  if (!auth.token || !auth.user) {
+    throw new Error("X registration did not return an account and sign-in token.");
+  }
+  setToken(auth.token);
+  setUser(auth.user);
+  if (auth.user.uid) {
+    await syncCartFromDB(auth.user.uid);
+    await syncWishlistFromDB(auth.user.uid);
+  }
+  return auth;
+}
+
 function apiLogout() {
   removeToken();
   localStorage.removeItem("msukasha_user");
