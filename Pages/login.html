@@ -61,6 +61,7 @@
   <script src="../api.js"></script>
   <script>
   (function () {
+    const googleClientId = '515834025571-hemdpaus1vhp4vokvtiqm3bp7dq72u49.apps.googleusercontent.com';
     const registerForm = document.getElementById('register-form');
     const loginForm = document.getElementById('login-form');
     const title = document.getElementById('auth-title');
@@ -178,28 +179,23 @@
     }
     window.handleGoogleCredential = handleGoogleCredential;
 
-    async function initializeGoogleSignIn() {
-      try {
-        const data = await apiFetch('/api/google-client-id');
-        if (!data.clientId || !window.google || !google.accounts || !google.accounts.id) {
-          document.getElementById('google-signin-button').textContent = 'Google login is not configured.';
-          return;
-        }
-        google.accounts.id.initialize({
-          client_id: data.clientId,
-          callback: handleGoogleCredential
-        });
-        google.accounts.id.renderButton(document.getElementById('google-signin-button'), {
-          type: 'standard',
-          theme: 'outline',
-          size: 'large',
-          text: 'continue_with',
-          shape: 'pill',
-          width: 280
-        });
-      } catch (error) {
+    function initializeGoogleSignIn() {
+      if (!window.google || !google.accounts || !google.accounts.id) {
         document.getElementById('google-signin-button').textContent = 'Google login is unavailable.';
+        return;
       }
+      google.accounts.id.initialize({
+        client_id: googleClientId,
+        callback: handleGoogleCredential
+      });
+      google.accounts.id.renderButton(document.getElementById('google-signin-button'), {
+        type: 'standard',
+        theme: 'outline',
+        size: 'large',
+        text: 'continue_with',
+        shape: 'pill',
+        width: 280
+      });
     }
 
     window.addEventListener('load', initializeGoogleSignIn);
