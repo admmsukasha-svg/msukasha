@@ -493,6 +493,39 @@
       </div>
     </section>
 
+    <section style="margin-top:48px;">
+      <div class="admin-toolbar">
+        <h2>Vendor Product Review</h2>
+        <div class="admin-actions">
+          <select id="productStatusFilter" onchange="loadProducts()" aria-label="Filter products by review status">
+            <option value="pending">Pending review</option>
+            <option value="">All statuses</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+          <button class="admin-btn primary" onclick="loadProducts()">
+            <i class="fas fa-sync-alt"></i> Refresh products
+          </button>
+        </div>
+      </div>
+      <div class="ads-table-wrap">
+        <div id="productsLoading" class="loading">
+          <i class="fas fa-spinner fa-spin"></i> Loading vendor products...
+        </div>
+        <table class="ads-table" id="productsTable" style="display:none;">
+          <thead>
+            <tr><th>Product</th><th>Vendor</th><th>Type / Price</th><th>Review status</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="productsBody"></tbody>
+        </table>
+        <div id="emptyProducts" class="empty-state" style="display:none;">
+          <i class="fas fa-box-open"></i>
+          <h3>No products found</h3>
+          <p>Products matching this review status will appear here.</p>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <div class="modal-overlay" id="adModal">
@@ -527,6 +560,7 @@
 
   <script>
     let allAds = [];
+    let allProducts = [];
     let selectedAd = null;
 
     function escapeHtml(value) {
@@ -846,12 +880,90 @@
       }
     }
 
+    async function loadProducts() {
+      const loading = document.getElementById('productsLoading');
+      const table = document.getElementById('productsTable');
+      const empty = document.getElementById('emptyProducts');
+      loading.style.display = 'block';
+      loading.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading vendor products...';
+      table.style.display = 'none';
+      empty.style.display = 'none';
+      try {
+        const status = document.getElementById('productStatusFilter').value;
+        allProducts = await apiAdminGetProducts(status ? { moderationStatus: status } : {});
+        renderProducts();
+        loading.style.display = 'none';
+      } catch (error) {
+        loading.innerHTML = `<i class="fas fa-exclamation-triangle"></i><p>Unable to load vendor products.</p><small>${escapeHtml(error.message)}</small>`;
+      }
+    }
+
+    function renderProducts() {
+      const body = document.getElementById('productsBody');
+      const table = document.getElementById('productsTable');
+      const empty = document.getElementById('emptyProducts');
+      body.innerHTML = '';
+      if (!allProducts.length) {
+        table.style.display = 'none';
+        empty.style.display = 'block';
+        return;
+      }
+      table.style.display = 'table';
+      empty.style.display = 'none';
+      allProducts.forEach(product => {
+        const id = product.id || product._id;
+        const seller = product.seller || {};
+        const reviewStatus = product.moderationStatus || 'approved';
+        const rawImage = product.img || (product.images && product.images[0]) || '';
+        const image = /^\/api\//i.test(rawImage) ? (window.MSUKASHA_API_ORIGIN || '') + rawImage : rawImage;
+        const price = product.type === 'b2b'
+          ? '$' + Number(product.price || 0).toLocaleString('en-US')
+          : 'Rs. ' + Number(product.price || 0).toLocaleString('en-PK');
+        body.innerHTML += `
+          <tr>
+            <td><div style="display:flex;align-items:center;gap:10px;">
+              ${image ? `<img class="ad-preview" src="${escapeHtml(image)}" alt="">` : '<div class="no-image"><i class="fas fa-box"></i></div>'}
+              <div><strong>${escapeHtml(product.name || 'Untitled product')}</strong>
+              <div style="font-size:11px;color:var(--muted);margin-top:3px;">${escapeHtml(product.cat || '')} · Stock: ${Number(product.stock || 0)}</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:3px;">${escapeHtml([product.brand, product.originCountry].filter(Boolean).join(' · '))}${product.sourceUrl ? ` · <a href="${escapeHtml(product.sourceUrl)}" target="_blank" rel="noopener">Source</a>` : ''}</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:3px;">${escapeHtml(product.description || '')}</div></div></div></td>
+            <td><strong>${escapeHtml(seller.companyName || seller.name || 'Unknown vendor')}</strong>
+              <div style="font-size:11px;color:var(--muted);">${escapeHtml(seller.email || '')} · ${escapeHtml(seller.city || '')}</div></td>
+            <td>${escapeHtml(product.type || 'b2b')}<br>${escapeHtml(price)}</td>
+            <td><span class="status ${escapeHtml(reviewStatus)}">${escapeHtml(reviewStatus)}</span>
+              ${product.moderationNote ? `<div style="font-size:11px;color:var(--muted);">${escapeHtml(product.moderationNote)}</div>` : ''}</td>
+            <td><div class="row-actions">
+              ${reviewStatus === 'approved' ? `<a class="small-btn" href="./product-detail.html?id=${encodeURIComponent(id)}" target="_blank" rel="noopener"><i class="fas fa-eye"></i> View</a>` : ''}
+              ${reviewStatus === 'pending' ? `<button class="small-btn" onclick="reviewProduct('${escapeHtml(id)}','approve')"><i class="fas fa-check"></i> Approve</button><button class="small-btn" onclick="reviewProduct('${escapeHtml(id)}','reject')"><i class="fas fa-times"></i> Reject</button>` : ''}
+            </div></td>
+          </tr>`;
+      });
+    }
+
+    async function reviewProduct(id, action) {
+      let reason = '';
+      if (action === 'reject') {
+        reason = prompt('Enter a rejection reason:');
+        if (reason === null) return;
+      } else if (!confirm('Approve this vendor product?')) {
+        return;
+      }
+      try {
+        await apiAdminReviewProduct(id, action, reason);
+        showToast(action === 'approve' ? 'Product approved and published.' : 'Product rejected.', 'success');
+        await loadProducts();
+      } catch (error) {
+        showToast(error.message || 'Unable to review this product.', 'error');
+      }
+    }
+
     document.getElementById('adModal').addEventListener('click', function(e) {
       if (e.target === this) closeAdModal();
     });
 
     document.addEventListener('DOMContentLoaded', function() {
       loadAds();
+      loadProducts();
     });
   </script>
 

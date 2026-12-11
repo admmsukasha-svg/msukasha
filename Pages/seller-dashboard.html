@@ -85,7 +85,7 @@
     </section>
     <section class="card store-section" id="product-management">
       <div class="section-header" style="margin-bottom:16px;">
-        <div><h2 class="section-title">Products &amp; listings</h2><p class="section-sub">Add products, update prices and stock, or hide listings from the store.</p></div>
+        <div><h2 class="section-title">Products &amp; listings</h2><p class="section-sub">Add products for admin review, update prices and stock, or hide approved listings from the store.</p></div>
         <button type="button" class="btn-primary" id="new-product-button"><i class="fas fa-plus"></i> Add product</button>
       </div>
       <form id="product-form" hidden>
@@ -95,8 +95,10 @@
           <div class="form-group"><label for="product-name">Product name *</label><input id="product-name" name="name" maxlength="200" required></div>
           <div class="form-group"><label for="product-type">Listing type</label><select id="product-type" name="type"><option value="b2b">Wholesale (B2B)</option><option value="c2c">Local (C2C)</option></select></div>
           <div class="form-group"><label for="product-category">Category *</label><select id="product-category" name="cat" required></select></div>
+          <div class="form-group"><label for="product-brand">Brand / manufacturer</label><input id="product-brand" name="brand" maxlength="120"></div>
+          <div class="form-group"><label for="product-origin">Country of origin</label><input id="product-origin" name="originCountry" maxlength="80"></div>
           <div class="form-group"><label for="product-price">Price *</label><input id="product-price" name="price" type="number" min="0" step="0.01" required></div>
-          <div class="form-group"><label for="product-stock">Available stock</label><input id="product-stock" name="stock" type="number" min="0" step="1" value="0"></div>
+          <div class="form-group"><label for="product-stock">Available stock *</label><input id="product-stock" name="stock" type="number" min="0" step="1" value="0" required></div>
           <div class="form-group"><label for="product-unit">Unit (wholesale)</label><input id="product-unit" name="unit" maxlength="20" value="pc"></div>
           <div class="form-group"><label for="product-moq">Minimum order (wholesale)</label><input id="product-moq" name="moq" type="number" min="1" step="1" value="1"></div>
           <div class="form-group"><label for="product-location">City / area</label><input id="product-location" name="location" maxlength="120"></div>
@@ -104,6 +106,8 @@
           <div class="form-group full"><label for="product-photo-file">Or upload a product photo (JPEG, PNG, WebP; up to 2 MB)</label><input id="product-photo-file" name="photoFile" type="file" accept="image/jpeg,image/png,image/webp"><small id="product-photo-hint" style="display:block;color:var(--muted);margin-top:5px;">A photo URL above will be used unless you select a file.</small></div>
           <div class="form-group full"><label for="product-extra-images">Additional photo URLs (one per line)</label><textarea id="product-extra-images" name="images" rows="2" placeholder="https://..."></textarea></div>
           <div class="form-group full"><label for="product-description">Description</label><textarea id="product-description" name="description" rows="5" maxlength="5000"></textarea></div>
+          <div class="form-group full"><label for="product-source">Original product / manufacturer link</label><input id="product-source" name="sourceUrl" type="url" maxlength="2000" placeholder="https://..."></div>
+          <div class="form-group full"><label for="product-video">Product video link (optional)</label><input id="product-video" name="videoUrl" type="url" maxlength="2000" placeholder="https://..."></div>
           <div class="form-group"><label for="product-status">Store visibility</label><select id="product-status" name="status"><option value="active">Visible in store</option><option value="inactive">Hidden from store</option></select></div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -208,7 +212,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   }
 
   function renderProducts() {
-    const activeCount = products.filter(product => product.status === 'active').length;
+    const activeCount = products.filter(product => product.status === 'active' && (!product.moderationStatus || product.moderationStatus === 'approved')).length;
     document.getElementById('seller-listing-count').textContent = activeCount;
     document.getElementById('no-listings').hidden = products.length > 0;
     if (!products.length) {
@@ -222,11 +226,11 @@ document.addEventListener('DOMContentLoaded', async function () {
       const price = product.type === 'b2b' ? '$' + Number(product.price).toFixed(2) : 'Rs. ' + Number(product.price).toLocaleString('en-PK');
       return `<article class="store-product">
         ${imageUrl ? `<img src="${escapeHtml(imageUrl)}" alt="" onerror="this.remove()">` : '<div style="width:80px;height:80px;border-radius:8px;background:var(--bg);display:grid;place-items:center;"><i class="fas fa-box"></i></div>'}
-        <div><h3>${escapeHtml(product.name)}</h3><p>${price} · ${escapeHtml(product.type === 'b2b' ? 'Wholesale' : 'Local')} · Stock: ${Number(product.stock) || 0}</p><p>${escapeHtml(product.status === 'active' ? 'Visible in store' : 'Hidden from store')} · ${escapeHtml(product.cat)}</p></div>
+        <div><h3>${escapeHtml(product.name)}</h3><p>${price} · ${escapeHtml(product.type === 'b2b' ? 'Wholesale' : 'Local')} · Stock: ${Number(product.stock) || 0}</p><p>${escapeHtml(product.moderationStatus === 'pending' ? 'Pending admin review' : product.moderationStatus === 'rejected' ? 'Rejected: ' + (product.moderationNote || 'edit to resubmit') : product.status === 'active' ? 'Visible in store' : 'Hidden from store')} · ${escapeHtml(product.cat)}</p></div>
         <div class="store-product-actions">
-          <a class="btn-outline" href="./product-detail.html?id=${encodeURIComponent(id)}" target="_blank" rel="noopener">View listing</a>
+          ${product.moderationStatus === 'approved' || !product.moderationStatus ? `<a class="btn-outline" href="./product-detail.html?id=${encodeURIComponent(id)}" target="_blank" rel="noopener">View listing</a>` : ''}
           <button type="button" class="btn-outline" data-product-action="edit" data-product-id="${escapeHtml(id)}">Edit</button>
-          <button type="button" class="btn-outline" data-product-action="toggle" data-product-id="${escapeHtml(id)}">${product.status === 'active' ? 'Hide' : 'Publish'}</button>
+          ${product.moderationStatus === 'approved' ? `<button type="button" class="btn-outline" data-product-action="toggle" data-product-id="${escapeHtml(id)}">${product.status === 'active' ? 'Hide' : 'Publish'}</button>` : ''}
           <button type="button" class="btn-outline" data-product-action="delete" data-product-id="${escapeHtml(id)}">Delete</button>
         </div>
       </article>`;
@@ -253,6 +257,8 @@ document.addEventListener('DOMContentLoaded', async function () {
     productForm.elements.name.value = product.name || '';
     productForm.elements.type.value = product.type || 'b2b';
     productForm.elements.cat.value = product.cat || '';
+    productForm.elements.brand.value = product.brand || '';
+    productForm.elements.originCountry.value = product.originCountry || '';
     productForm.elements.price.value = product.price ?? '';
     productForm.elements.stock.value = product.stock ?? 0;
     productForm.elements.unit.value = product.unit || 'pc';
@@ -265,6 +271,8 @@ document.addEventListener('DOMContentLoaded', async function () {
       : 'A photo URL above will be used unless you select a file.';
     productForm.elements.images.value = (product.images || []).join('\n');
     productForm.elements.description.value = product.description || '';
+    productForm.elements.sourceUrl.value = product.sourceUrl || '';
+    productForm.elements.videoUrl.value = product.videoUrl || '';
     productForm.elements.status.value = product.status || 'active';
     document.getElementById('product-form-title').textContent = 'Edit product';
     document.getElementById('save-product-button').innerHTML = '<i class="fas fa-floppy-disk"></i> Update product';
@@ -328,6 +336,8 @@ document.addEventListener('DOMContentLoaded', async function () {
       name: String(data.name).trim(),
       type: data.type,
       cat: data.cat,
+      brand: String(data.brand || '').trim(),
+      originCountry: String(data.originCountry || '').trim(),
       price: Number(data.price),
       stock: Number(data.stock),
       unit: String(data.unit || 'pc').trim(),
@@ -336,6 +346,8 @@ document.addEventListener('DOMContentLoaded', async function () {
       img: String(data.img || '').trim(),
       images: photoUrls,
       description: String(data.description || '').trim(),
+      sourceUrl: String(data.sourceUrl || '').trim(),
+      videoUrl: String(data.videoUrl || '').trim(),
       status: data.status
     };
     const button = document.getElementById('save-product-button');

@@ -617,6 +617,28 @@ async function apiAdminGetBusinessAds(filters = {}) {
   return data.ads || [];
 }
 
+async function apiAdminGetProducts(filters = {}) {
+  const p = new URLSearchParams(filters);
+  const data = await apiFetch("/api/admin/products?" + p.toString(), {
+    headers: authHeaders()
+  });
+  return data.products || [];
+}
+
+async function apiAdminReviewProduct(id, action, reason = "") {
+  if (!["approve", "reject"].includes(action)) {
+    throw new Error("Invalid product review action.");
+  }
+  return await apiFetch(
+    "/api/admin/products/" + encodeURIComponent(id) + "/" + action,
+    {
+      method: "PATCH",
+      headers: authHeaders(),
+      body: JSON.stringify({ reason })
+    }
+  );
+}
+
 /**
  * Admin: approve an advertisement.
  */
