@@ -6,6 +6,7 @@
   <title>Sign In | msukasha</title>
   <meta name="description" content="Sign in to your msukasha account">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://connect.facebook.net/en_US/sdk.js" async defer></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="../style.css">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4770382986050782" crossorigin="anonymous"></script>
@@ -47,7 +48,7 @@
           <button type="button" id="auth-toggle" class="auth-mode-toggle">New to msukasha? Create an account</button>
           <p>Login with Others</p>
           <div id="google-signin-button" class="social-button"></div>
-          <button type="button" class="social-button" data-social="Facebook"><span class="facebook-f">f</span> Login with Facebook</button>
+          <button type="button" id="facebook-login-button" class="social-button" data-social="Facebook"><span class="facebook-f">f</span> Login with Facebook</button>
         </div>
       </section>
 
@@ -200,13 +201,60 @@
 
     window.addEventListener('load', initializeGoogleSignIn);
 
-    document.querySelectorAll('[data-social]').forEach(function (button) {
-      if (button.dataset.social !== 'Google') {
-        button.addEventListener('click', function () {
-          showMessage(button.dataset.social + ' login is not configured yet.', true);
-        });
+    const facebookButton = document.getElementById('facebook-login-button');
+
+    async function initializeFacebookSignIn(attempt = 0) {
+      if (!window.FB) {
+        if (attempt < 40) {
+          setTimeout(function () { initializeFacebookSignIn(attempt + 1); }, 100);
+        } else {
+          facebookButton.disabled = true;
+        }
+        return;
       }
+      try {
+        const config = await apiFetch('/api/facebook-app-id');
+        if (!config.appId) {
+          facebookButton.disabled = true;
+          return;
+        }
+        window.FB.init({
+          appId: config.appId,
+          cookie: true,
+          xfbml: false,
+          version: 'v20.0'
+        });
+        facebookButton.disabled = false;
+      } catch (error) {
+        facebookButton.disabled = true;
+        console.warn('Could not load Facebook login configuration.', error);
+      }
+    }
+
+    facebookButton.addEventListener('click', function () {
+      if (!window.FB) {
+        showMessage('Facebook login is unavailable.', true);
+        return;
+      }
+      facebookButton.disabled = true;
+      showMessage('Signing in with Facebook...', false);
+      window.FB.login(async function (response) {
+        if (!response.authResponse || !response.authResponse.accessToken) {
+          facebookButton.disabled = false;
+          showMessage('Facebook sign-in was cancelled or did not return permission.', true);
+          return;
+        }
+        try {
+          await apiFacebookLogin(response.authResponse.accessToken);
+          window.location.href = returnTo;
+        } catch (error) {
+          facebookButton.disabled = false;
+          showMessage(error.message || 'Could not sign in with Facebook.', true);
+        }
+      }, { scope: 'public_profile,email' });
     });
+
+    window.addEventListener('load', function () { initializeFacebookSignIn(); });
 
     loginForm.addEventListener('submit', async function (event) {
       event.preventDefault();

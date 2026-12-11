@@ -200,6 +200,25 @@ async function apiGoogleLogin(idToken) {
   return auth;
 }
 
+async function apiFacebookLogin(accessToken) {
+  const data = await apiFetch("/api/auth/facebook", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ accessToken })
+  });
+  const auth = normalizeAuthResult(data);
+  if (!auth.token || !auth.user) {
+    throw new Error("Facebook sign-in did not return an account and sign-in token.");
+  }
+  setToken(auth.token);
+  setUser(auth.user);
+  if (auth.user.uid) {
+    await syncCartFromDB(auth.user.uid);
+    await syncWishlistFromDB(auth.user.uid);
+  }
+  return auth;
+}
+
 function apiLogout() {
   removeToken();
   localStorage.removeItem("msukasha_user");
