@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sign In | msukasha</title>
   <meta name="description" content="Sign in to your msukasha account">
-  <script src="https://apis.google.com/js/platform.js" async defer></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="../style.css">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4770382986050782" crossorigin="anonymous"></script>
@@ -46,7 +46,7 @@
         <div class="auth-social">
           <button type="button" id="auth-toggle" class="auth-mode-toggle">New to msukasha? Create an account</button>
           <p>Login with Others</p>
-          <button type="button" class="social-button" data-social="Google"><span class="google-g">G</span> Login with Google</button>
+          <div id="google-signin-button" class="social-button"></div>
           <button type="button" class="social-button" data-social="Facebook"><span class="facebook-f">f</span> Login with Facebook</button>
         </div>
       </section>
@@ -163,10 +163,53 @@
 
     accountType.addEventListener('change', updateSellerFields);
     toggle.addEventListener('click', function () { setMode(!registering); });
+    async function handleGoogleCredential(response) {
+      if (!response || !response.credential) {
+        showMessage('Google sign-in did not return a credential.', true);
+        return;
+      }
+      showMessage('Signing in with Google...', false);
+      try {
+        await apiGoogleLogin(response.credential);
+        window.location.href = returnTo;
+      } catch (error) {
+        showMessage(error.message || 'Could not sign in with Google.', true);
+      }
+    }
+    window.handleGoogleCredential = handleGoogleCredential;
+
+    async function initializeGoogleSignIn() {
+      try {
+        const data = await apiFetch('/api/google-client-id');
+        if (!data.clientId || !window.google || !google.accounts || !google.accounts.id) {
+          document.getElementById('google-signin-button').textContent = 'Google login is not configured.';
+          return;
+        }
+        google.accounts.id.initialize({
+          client_id: data.clientId,
+          callback: handleGoogleCredential
+        });
+        google.accounts.id.renderButton(document.getElementById('google-signin-button'), {
+          type: 'standard',
+          theme: 'outline',
+          size: 'large',
+          text: 'continue_with',
+          shape: 'pill',
+          width: 280
+        });
+      } catch (error) {
+        document.getElementById('google-signin-button').textContent = 'Google login is unavailable.';
+      }
+    }
+
+    window.addEventListener('load', initializeGoogleSignIn);
+
     document.querySelectorAll('[data-social]').forEach(function (button) {
-      button.addEventListener('click', function () {
-        showMessage(button.dataset.social + ' login is not configured yet.', true);
-      });
+      if (button.dataset.social !== 'Google') {
+        button.addEventListener('click', function () {
+          showMessage(button.dataset.social + ' login is not configured yet.', true);
+        });
+      }
     });
 
     loginForm.addEventListener('submit', async function (event) {
