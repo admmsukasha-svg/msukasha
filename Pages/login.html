@@ -9,38 +9,52 @@
   <link rel="stylesheet" href="../style.css">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4770382986050782" crossorigin="anonymous"></script>
 </head>
-<body>
-  <header class="site-header" id="site-header"></header>
-  <main>
-    <div class="narrow" style="max-width:460px;">
-      <div class="card form-card">
-        <div style="text-align:center;margin-bottom:22px;">
-          <h1 id="auth-title" style="font-size:24px;margin:0 0 6px;">Sign in to msukasha</h1>
-          <p id="auth-description" style="color:var(--muted);font-size:13.5px;margin:0;">Sign in to continue to your account.</p>
+<body class="auth-page">
+  <main class="auth-main">
+    <div class="auth-shell">
+      <section class="auth-form-panel">
+        <div class="auth-heading">
+          <h1 id="auth-title">Welcome</h1>
+          <p id="auth-description">We are glad to see you back with us</p>
         </div>
-        <form id="login-form">
-          <div class="form-group"><label for="l-email">Email address</label><input id="l-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></div>
-          <div class="form-group"><label for="l-pass">Password</label><input id="l-pass" name="password" type="password" autocomplete="current-password" maxlength="128" required></div>
-          <button type="submit" class="btn-primary" style="width:100%;justify-content:center;"><i class="fas fa-right-to-bracket"></i> Sign In</button>
+
+        <form id="login-form" class="auth-form">
+          <div class="auth-field">
+            <i class="fa-regular fa-user" aria-hidden="true"></i>
+            <input id="l-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="Username" aria-label="Email address" required>
+          </div>
+          <div class="auth-field">
+            <i class="fa-solid fa-lock" aria-hidden="true"></i>
+            <input id="l-pass" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="Password" aria-label="Password" required>
+          </div>
+          <button type="submit" class="auth-submit">NEXT</button>
         </form>
-        <form id="register-form" hidden>
-          <div class="form-group"><label for="r-name">Full name</label><input id="r-name" name="name" type="text" autocomplete="name" maxlength="120" placeholder="Your name" required></div>
-          <div class="form-group"><label for="r-account-type">Account type</label><select id="r-account-type" name="accountType"><option value="buyer">Buyer account</option><option value="seller">Seller account</option></select></div>
-          <div class="form-group" id="r-company-group" hidden><label for="r-company">Store / business name</label><input id="r-company" name="companyName" maxlength="160" placeholder="Your store name"></div>
-          <div class="form-group" id="r-city-group" hidden><label for="r-city">Store city</label><input id="r-city" name="city" maxlength="80" placeholder="e.g. Lahore"></div>
-          <div class="form-group"><label for="r-email">Email address</label><input id="r-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></div>
-          <div class="form-group"><label for="r-pass">Password</label><input id="r-pass" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="At least 8 characters" required></div>
-          <div class="form-group"><label for="r-confirm-pass">Confirm password</label><input id="r-confirm-pass" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>
-          <button type="submit" class="btn-primary" style="width:100%;justify-content:center;"><i class="fas fa-user-plus"></i> Create Account</button>
+
+        <form id="register-form" class="auth-form" hidden>
+          <div class="auth-field"><i class="fa-regular fa-user" aria-hidden="true"></i><input id="r-name" name="name" type="text" autocomplete="name" maxlength="120" placeholder="Full name" required></div>
+          <div class="auth-field auth-select"><i class="fa-solid fa-store" aria-hidden="true"></i><select id="r-account-type" name="accountType" aria-label="Account type"><option value="buyer">Buyer account</option><option value="seller">Seller account</option></select></div>
+          <div class="auth-field" id="r-company-group" hidden><i class="fa-solid fa-building" aria-hidden="true"></i><input id="r-company" name="companyName" maxlength="160" placeholder="Store / business name"></div>
+          <div class="auth-field" id="r-city-group" hidden><i class="fa-solid fa-location-dot" aria-hidden="true"></i><input id="r-city" name="city" maxlength="80" placeholder="Store city"></div>
+          <div class="auth-field"><i class="fa-regular fa-envelope" aria-hidden="true"></i><input id="r-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="Email address" required></div>
+          <div class="auth-field"><i class="fa-solid fa-lock" aria-hidden="true"></i><input id="r-pass" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Password" required></div>
+          <div class="auth-field"><i class="fa-solid fa-lock" aria-hidden="true"></i><input id="r-confirm-pass" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Confirm password" required></div>
+          <button type="submit" class="auth-submit">CREATE ACCOUNT</button>
         </form>
-        <p id="auth-message" role="status" aria-live="polite" style="margin:14px 0 0;font-size:13px;"></p>
-        <p style="text-align:center;font-size:13px;margin:16px 0 0;">
-          <button type="button" id="auth-toggle" class="see-all" style="border:0;background:none;cursor:pointer;">New to msukasha? Create an account</button>
-        </p>
-      </div>
+
+        <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+        <div class="auth-social">
+          <button type="button" id="auth-toggle" class="auth-mode-toggle">New to msukasha? Create an account</button>
+          <p>Login with Others</p>
+          <button type="button" class="social-button" data-social="Google"><span class="google-g">G</span> Login with Google</button>
+          <button type="button" class="social-button" data-social="Facebook"><span class="facebook-f">f</span> Login with Facebook</button>
+        </div>
+      </section>
+
+      <section class="auth-illustration" aria-hidden="true">
+        <img src="../images/login-shopping.jpg" alt="">
+      </section>
     </div>
   </main>
-  <footer class="site-footer" id="site-footer"></footer>
 
   <script src="../main.js"></script>
   <script src="../api.js"></script>
@@ -132,10 +146,10 @@
       registering = isRegistering;
       registerForm.hidden = !registering;
       loginForm.hidden = registering;
-      title.textContent = registering ? 'Create your msukasha account' : 'Sign in to msukasha';
+      title.textContent = registering ? 'Create Account' : 'Welcome';
       description.textContent = registering
         ? 'Register to continue and manage your advertisements.'
-        : 'Sign in to continue to your account.';
+        : 'We are glad to see you back with us';
       toggle.textContent = registering ? 'Already have an account? Sign in' : 'New to msukasha? Create an account';
       showMessage('', false);
     }
@@ -148,6 +162,11 @@
 
     accountType.addEventListener('change', updateSellerFields);
     toggle.addEventListener('click', function () { setMode(!registering); });
+    document.querySelectorAll('[data-social]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        showMessage(button.dataset.social + ' login is not configured yet.', true);
+      });
+    });
 
     loginForm.addEventListener('submit', async function (event) {
       event.preventDefault();
