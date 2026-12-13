@@ -7,20 +7,20 @@
 :root{
   --navy:#132A3D;
   --navy-2:#0D1F2D;
-  --orange:#DC4C1F;
-  --orange-dark:#A93A17;
-  --orange-light:#FCEBE4;
-  --teal:#0E6B5C;
+  --orange:#FF6600;
+  --orange-dark:#E55A00;
+  --orange-light:#FFF1E8;
+  --teal:#0F766E;
   --teal-dark:#0A4E44;
   --dark:#132A3D;
-  --text:#16202B;
-  --muted:#5B6572;
-  --border:#DCD4BF;
-  --bg:#EDE7D9;
-  --bg-2:#E4DCC8;
+  --text:#2B3445;
+  --muted:#6B7587;
+  --border:#E4E7EC;
+  --bg:#F5F6F8;
+  --bg-2:#E8EAEE;
   --white:#FFFFFF;
   --gold:#B8862F;
-  --radius:14px;
+  --radius:12px;
   --shadow-sm:0 1px 3px rgba(19,42,61,.08);
   --shadow-md:0 8px 24px rgba(19,42,61,.12);
 }
@@ -97,14 +97,14 @@ button{font-family:inherit;}
 .footer-bottom a:hover{color:#fff;}
 
 /* ── HOME: SPLIT HERO ── */
-.hero-split{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:430px;}
-.hero-half{position:relative;padding:54px 48px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;color:#fff;}
+.hero-split{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:380px;}
+.hero-half{position:relative;padding:56px 48px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;color:#fff;}
 .hero-half.b2b{background:var(--navy);}
 .hero-half.c2c{background:var(--teal);}
 .hero-half::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.10;background-image:repeating-linear-gradient(135deg,#fff 0 1.5px,transparent 1.5px 26px);}
 .hero-half > *{position:relative;z-index:1;}
 .hero-eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;opacity:.85;margin-bottom:14px;}
-.hero-half h1{font-size:34px;line-height:1.15;font-weight:700;margin:0 0 14px;max-width:430px;}
+.hero-half h1{font-size:42px;line-height:1.15;font-weight:700;margin:0 0 14px;max-width:520px;}
 .hero-half p{font-size:15px;line-height:1.6;opacity:.9;max-width:410px;margin:0 0 26px;}
 .hero-cta{display:inline-flex;align-items:center;gap:9px;background:#fff;color:var(--navy);font-weight:600;font-size:14.5px;padding:13px 24px;border-radius:9px;width:fit-content;transition:transform .15s ease;}
 .hero-half.c2c .hero-cta{color:var(--teal-dark);}

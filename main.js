@@ -401,7 +401,7 @@ const MS_CATEGORIES = [
 ];
 
 const MS_PRODUCTS = [
-  { id: 'p1', type: 'b2b', cat: 'industrial', icon: 'fa-solar-panel', img: 'solar-panels.jpg',
+  { id: 'p1', type: 'b2b', cat: 'industrial', icon: 'fa-solar-panel', img: 'solar-panel.jpg',
     fallback: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&q=80',
     name: 'Industrial Grade Solar Panels — 545W Mono PERC', short: 'Industrial Solar Panels 545W', price: 120, unit: 'pc', moq: 10 },
   { id: 'p2', type: 'b2b', cat: 'fashion', icon: 'fa-tshirt', img: 't-shirt (2).jpg',
