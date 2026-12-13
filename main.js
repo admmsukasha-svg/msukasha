@@ -32,8 +32,8 @@ function getHeaderHtml(pageBase, rootBase) {
 <div class="header-main">
   <div class="container">
     <a href="${rootBase}index.html" class="site-logo">
-      <img src="${rootBase}Logo/logo.png" alt="msukasha" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block'">
-      <span style="display:none;font-size:24px;font-weight:700;color:#132A3D;">msukasha</span>
+      <img src="${rootBase}Logo/logo-white.png" alt="msukasha" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block'">
+      <span style="display:none;font-size:24px;font-weight:700;color:#FFFFFF;">msukasha</span>
     </a>
     <form class="search-form" onsubmit="handleSearch(event)">
       <select id="search-cat" aria-label="Category">
@@ -89,7 +89,7 @@ function getFooterHtml(pageBase, rootBase) {
 <div class="container">
   <div class="footer-grid">
     <div class="footer-brand">
-      <img src="${rootBase}Logo/logo.png" alt="msukasha" class="footer-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <img src="${rootBase}Logo/logo-white.png" alt="msukasha" class="footer-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
       <span style="display:none;font-size:22px;font-weight:700;color:#fff;font-family:'Space Grotesk',sans-serif;">msukasha</span>
       <p>Pakistan's leading platform for B2B wholesale sourcing and C2C local marketplace. Connecting buyers and sellers nationwide.</p>
       <div class="footer-socials">
