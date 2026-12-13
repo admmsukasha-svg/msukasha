@@ -794,6 +794,11 @@ button{
   --radius:14px;
   --shadow-sm:0 1px 3px rgba(13,13,13,.05);
   --shadow-md:0 8px 28px rgba(200,69,26,.12);
+  --header-black:#0d0d0d;
+  --header-main-blue:#26384a;
+  --header-nav-gray:#3b3b3b;
+  --hero-b2b-color:#26384a;
+  --hero-c2c-color:#0f766e;
 }
 
 body{
@@ -826,9 +831,9 @@ h1,h2,h3,h4,h5,
 }
 
 .header-top{
-  background:var(--ink);
-  border-bottom:1px solid #1f1f1f;
-  color:#777;
+  background:var(--header-black);
+  border-bottom:1px solid #222;
+  color:#aaa;
 }
 
 .header-top a,
@@ -841,7 +846,7 @@ h1,h2,h3,h4,h5,
 }
 
 .header-main{
-  background:var(--ink);
+  background:var(--header-main-blue);
   border-bottom:1px solid #1f1f1f;
 }
 
@@ -903,8 +908,8 @@ h1,h2,h3,h4,h5,
 }
 
 .nav-bar{
-  background:var(--ink);
-  border-bottom:1px solid #1f1f1f;
+  background:var(--header-nav-gray);
+  border-bottom:1px solid #303030;
 }
 
 .nav-bar .container{
@@ -930,12 +935,12 @@ h1,h2,h3,h4,h5,
 
 .hero-half.b2b,
 .hero-half.c2c{
-  background:var(--ink);
+  background:var(--hero-b2b-color);
 }
 
 .hero-half.c2c{
-  background:#151515;
-  border-left:1px solid #242424;
+  background:var(--hero-c2c-color);
+  border-left:1px solid rgba(255,255,255,.12);
 }
 
 .hero-half::after,
