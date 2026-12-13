@@ -177,6 +177,17 @@ button{font-family:inherit;}
   letter-spacing:1px;
   color:#fff;
 }
+.text-highlight{
+  display:inline;
+  box-decoration-break:clone;
+  -webkit-box-decoration-break:clone;
+  padding:.02em .12em .06em;
+  border-radius:4px;
+  line-height:1.12;
+  color:#18352d;
+}
+.text-highlight.orange{background:#ff7a1a;}
+.text-highlight.green{background:#b9d94d;}
 .market-slide-content span{display:block;max-width:430px;margin-bottom:28px;font-size:14px;line-height:1.6;color:#dce3ea;}
 .market-slide-content a{
   display:inline-flex;
