@@ -18,137 +18,75 @@ function getRootBase() {
 
 function getHeaderHtml(pageBase, rootBase) {
   return `
-<div class="header-top">
-  <div class="container">
-    <div>🇵🇰 Pakistan's #1 B2B Wholesale &amp; C2C Trading Platform</div>
-    <div class="header-top-links">
-      <a href="${pageBase}help-center.html"><i class="fas fa-question-circle"></i> Help Center</a>
-      <a href="${pageBase}book-call.html"><i class="fas fa-phone"></i> Book a Free Call</a>
-      <a href="${pageBase}become-partner.html"><i class="fas fa-handshake"></i> Become a Partner</a>
-      <a href="${pageBase}careers.html"><i class="fas fa-briefcase"></i> Careers</a>
-    </div>
-  </div>
-</div>
-<div class="header-main">
-  <div class="container">
-    <a href="${rootBase}index.html" class="site-logo">
-      <img src="${rootBase}Logo/logo.png" alt="msukasha" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block'">
-      <span style="display:none;font-size:24px;font-weight:700;color:#132A3D;">msukasha</span>
-    </a>
-    <form class="search-form" onsubmit="handleSearch(event)">
-      <select id="search-cat" aria-label="Category">
-        <option value="">All Categories</option>
-        <option value="electronics">Electronics</option>
-        <option value="fashion">Fashion &amp; Apparel</option>
-        <option value="home">Home &amp; Living</option>
-        <option value="vehicles">Vehicles</option>
-        <option value="industrial">Industrial</option>
-        <option value="agriculture">Agriculture</option>
-      </select>
-      <input type="text" placeholder="Search products, brands, suppliers..." id="search-input">
-      <button type="submit"><i class="fas fa-search"></i> Search</button>
+<div class="topbar">🌍 Global B2B wholesale + 🇵🇰 Pakistan C2C marketplace — <b>Buy &amp; Sell Easily</b></div>
+<header class="site">
+  <div class="wrap hd">
+    <button class="burger" aria-label="Menu" onclick="document.getElementById('mnav').classList.toggle('open')">☰</button>
+    <a class="logo" href="${rootBase}index.html">M<span>SUKASHA</span></a>
+    <form class="search" id="sform" autocomplete="off" role="search" onsubmit="handleSearch(event)">
+      <input id="search-input" type="search" placeholder="Search products, categories, sellers..." aria-label="Search">
+      <button type="submit">Search</button>
     </form>
-    <div class="header-actions">
-      <a href="${pageBase}seller-dashboard.html" class="hdr-btn">
-        <i class="fas fa-chart-line"></i>
-        <span>Seller Dashboard</span>
-      </a>
-      <a href="${pageBase}wishlist.html" class="hdr-btn">
-        <i class="far fa-heart"></i>
-        <span>Wishlist</span>
-      </a>
-      <a href="${pageBase}cart.html" class="hdr-btn">
-        <i class="fas fa-shopping-cart"></i>
-        <span>Cart <span id="cart-count"></span></span>
-      </a>
-      <a href="${pageBase}login.html" class="hdr-btn primary-btn" id="auth-btn">
-        <i class="fas fa-user"></i>
-        <span id="auth-label">Sign In</span>
-      </a>
+    <div class="icons">
+      <a class="ic" href="${pageBase}seller-dashboard.html"><i>▥</i><span>Seller Dashboard</span></a>
+      <a class="ic" href="${pageBase}wishlist.html"><i>♡</i><span>Wishlist</span></a>
+      <a class="ic" href="${pageBase}cart.html"><i>🛒</i><span>Cart</span><b class="cnt hide" id="cart-count"></b></a>
+      <a class="ic" href="${pageBase}login.html" id="auth-btn"><i>👤</i><span id="auth-label">Sign In</span></a>
     </div>
   </div>
-</div>
-<nav class="nav-bar">
-  <div class="container">
-    <a href="${pageBase}categories.html" class="all-cats"><i class="fas fa-bars"></i> All Categories</a>
-    <a href="${pageBase}wholesale.html">Wholesale B2B</a>
-    <a href="${pageBase}c2c.html">Used Items (C2C)</a>
-    <a href="${pageBase}trade-assurance.html">Trade Assurance</a>
-    <a href="${pageBase}verified-suppliers.html">Verified Suppliers</a>
-    <a href="${pageBase}logistics-service.html">Logistics</a>
-    <a href="${pageBase}blog.html">Blog</a>
-    <a href="${pageBase}advertise.html">Advertise</a>
-    <a href="${pageBase}contact.html">Contact</a>
-  </div>
-</nav>
+  <nav class="main" id="mnav">
+    <div class="wrap">
+      <a href="${rootBase}index.html"><i class="fas fa-home"></i> Home</a>
+      <a href="${pageBase}shop.html">All Products</a>
+      <a href="${pageBase}categories.html">Categories</a>
+      <a href="${pageBase}wholesale.html">B2B Wholesale</a>
+      <a href="${pageBase}c2c.html">Pakistan C2C</a>
+      <a href="${pageBase}advertise.html">Advertise</a>
+      <span class="sp"></span>
+      <a href="${pageBase}register.html?role=seller">Sell on MSUKASHA</a>
+    </div>
+  </nav>
+</header>
 `;
 }
 
 function getFooterHtml(pageBase, rootBase) {
   return `
-<div class="container">
-  <div class="footer-grid">
-    <div class="footer-brand">
-      <img src="${rootBase}Logo/logo.png" alt="msukasha" class="footer-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-      <span style="display:none;font-size:22px;font-weight:700;color:#fff;font-family:'Space Grotesk',sans-serif;">msukasha</span>
-      <p>Pakistan's leading platform for B2B wholesale sourcing and C2C local marketplace. Connecting buyers and sellers nationwide.</p>
-      <div class="footer-socials">
-        <a href="https://www.facebook.com/profile.php?id=61554607264842" class="social-link" target="_blank" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-        <a href="https://www.instagram.com/msukasha.co/" class="social-link" target="_blank" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-        <a href="https://www.linkedin.com/in/msukasha-com-63a18a3a3" class="social-link" target="_blank" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-        <a href="tel:+923313730953" class="social-link" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <div class="logo" style="color:#fff">M<span>SUKASHA</span></div>
+        <p style="margin-top:10px">Pakistan's leading platform for B2B wholesale sourcing and C2C local marketplace.</p>
+        <p style="margin-top:8px">info@msukasha.com<br>WhatsApp: +92 331 3730953</p>
+      </div>
+      <div>
+        <h4>Marketplace</h4>
+        <a href="${pageBase}shop.html">All Products</a>
+        <a href="${pageBase}wholesale.html">B2B Wholesale</a>
+        <a href="${pageBase}c2c.html">Pakistan C2C</a>
+        <a href="${pageBase}categories.html">Categories</a>
+      </div>
+      <div>
+        <h4>Sellers</h4>
+        <a href="${pageBase}register.html?role=seller">Become a Seller</a>
+        <a href="${pageBase}seller-dashboard.html">Seller Dashboard</a>
+        <a href="${pageBase}advertise.html">Advertise a Product</a>
+      </div>
+      <div>
+        <h4>Account</h4>
+        <a href="${pageBase}login.html">Login</a>
+        <a href="${pageBase}register.html">Register</a>
+        <a href="${pageBase}my-account.html">My Dashboard</a>
+        <a href="${pageBase}cart.html">Cart</a>
       </div>
     </div>
-    <div class="footer-col">
-      <h5>Company</h5>
-      <div class="footer-links">
-        <a href="${pageBase}about-us.html">About Us</a>
-        <a href="${pageBase}careers.html">Careers</a>
-        <a href="${pageBase}blog.html">Blog</a>
-        <a href="${pageBase}advertise.html">Advertise With Us</a>
-        <a href="${pageBase}contact.html">Contact Us</a>
-        <a href="${pageBase}terms and conditions.html">Terms &amp; Conditions</a>
-      </div>
-    </div>
-    <div class="footer-col">
-      <h5>B2B Services</h5>
-      <div class="footer-links">
-        <a href="${pageBase}trade-assurance.html">Trade Assurance</a>
-        <a href="${pageBase}verified-suppliers.html">Verified Suppliers</a>
-        <a href="${pageBase}logistics-service.html">Logistics Service</a>
-        <a href="${pageBase}bulk-import-strategies.html">Bulk Import Guide</a>
-        <a href="${pageBase}b2b-expert.html">B2B Expert</a>
-      </div>
-    </div>
-    <div class="footer-col">
-      <h5>C2C Marketplace</h5>
-      <div class="footer-links">
-        <a href="${pageBase}post-free-ad.html">Post Free Ad</a>
-        <a href="${pageBase}safety-tips.html">Safety Tips</a>
-        <a href="${pageBase}buying-guides.html">Buying Guides</a>
-        <a href="${pageBase}inspecting-used-goods.html">Inspecting Used Goods</a>
-        <a href="${pageBase}safe-bargaining.html">Safe Bargaining</a>
-      </div>
-    </div>
-    <div class="footer-col">
-      <h5>Support</h5>
-      <div class="footer-links">
-        <a href="${pageBase}help-center.html">Help Center</a>
-        <a href="${pageBase}track-order.html">Track Order</a>
-        <a href="${pageBase}book-call.html">Book a Free Call</a>
-        <a href="${pageBase}become-partner.html">Become a Partner</a>
-        <a href="${pageBase}start-verification.html">Vendor Verification</a>
-        <a href="${pageBase}contact.html">Report an Issue</a>
-      </div>
+    <div class="copy">
+      <span>© 2026 MSUKASHA SMC-PRIVATE LIMITED. All rights reserved.</span>
+      <span>Islamabad, Pakistan</span>
     </div>
   </div>
-</div>
-<div class="footer-bottom">
-  <div class="container">
-    &copy; 2026 msukasha.com &mdash; Empowering Trade Across Pakistan. All rights reserved.
-    <a href="${pageBase}admin_ads.html">Ad Management</a>
-  </div>
-</div>
+</footer>
 `;
 }
 
@@ -181,7 +119,7 @@ function injectFooter() {
   if (el) {
     const pageBase = getPageBase();
     const rootBase = getRootBase();
-    el.innerHTML = getFooterHtml(pageBase, rootBase);
+    el.outerHTML = getFooterHtml(pageBase, rootBase);
   }
 }
 
