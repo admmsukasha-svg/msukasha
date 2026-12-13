@@ -97,6 +97,155 @@ button{font-family:inherit;}
 .footer-bottom a:hover{color:#fff;}
 
 /* ── HOME: SPLIT HERO ── */
+.landing-marketplace{
+  max-width:1240px;
+  min-height:360px;
+  margin:24px auto 0;
+  padding:0 24px;
+  display:grid;
+  grid-template-columns:190px minmax(0,1fr) 220px;
+  gap:16px;
+}
+.browse-categories,
+.marketplace-promos,
+.marketplace-slider{
+  min-height:360px;
+  border-radius:10px;
+}
+.browse-categories{
+  background:var(--white);
+  border:1px solid var(--border);
+  overflow:hidden;
+}
+.browse-categories h2{
+  margin:0;
+  min-height:52px;
+  display:flex;
+  align-items:center;
+  padding:0 16px;
+  border-bottom:1px solid var(--border);
+  font-family:'Bebas Neue',sans-serif;
+  font-size:20px;
+  letter-spacing:.5px;
+  color:var(--dark);
+}
+.browse-categories nav{display:flex;flex-direction:column;}
+.browse-categories a{
+  height:38px;
+  display:flex;
+  align-items:center;
+  padding:0 16px;
+  color:#666;
+  font-size:13px;
+}
+.browse-categories a:hover{background:var(--bg);color:var(--accent);}
+.browse-categories a.view-all{color:var(--accent);height:44px;}
+.marketplace-slider{
+  position:relative;
+  overflow:hidden;
+  background:#26384a;
+  border:1px solid rgba(255,255,255,.08);
+}
+.market-slide{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .5s ease,visibility .5s ease;
+  background:
+    radial-gradient(circle at 82% 48%,rgba(255,122,26,.32),transparent 18%),
+    linear-gradient(135deg,#123329 0%,#1d5a47 58%,#16805f 100%);
+  color:#fff;
+}
+.market-slide.active{opacity:1;visibility:visible;}
+.market-slide-content{position:relative;z-index:2;padding:44px 48px;max-width:520px;}
+.market-slide-content p{
+  margin:0 0 16px;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:15px;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+  color:#ddd;
+}
+.market-slide-content h1{
+  margin:0 0 14px;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:47px;
+  line-height:.98;
+  letter-spacing:1px;
+  color:#fff;
+}
+.market-slide-content span{display:block;max-width:430px;margin-bottom:28px;font-size:14px;line-height:1.6;color:#dce3ea;}
+.market-slide-content a{
+  display:inline-flex;
+  align-items:center;
+  min-height:42px;
+  padding:0 20px;
+  border-radius:7px;
+  background:#fff;
+  color:var(--ink);
+  font-size:13px;
+  font-weight:700;
+}
+.market-slide-art{
+  position:absolute;
+  right:42px;
+  top:50%;
+  width:190px;
+  height:190px;
+  transform:translateY(-50%);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 0 0 34px rgba(255,255,255,.035);
+}
+.market-slide-art i{font-size:58px;color:rgba(255,255,255,.18);}
+.market-slider-dots{position:absolute;z-index:3;left:48px;bottom:18px;display:flex;gap:6px;}
+.market-slider-dots button{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.35);cursor:pointer;}
+.market-slider-dots button.active{width:22px;border-radius:8px;background:#fff;}
+.marketplace-promos{display:grid;grid-template-rows:1fr 1fr;gap:16px;}
+.market-promo{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  overflow:hidden;
+  padding:22px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  color:var(--ink);
+}
+.market-promo.yellow{background:#fff3c4;}
+.market-promo.cream{background:#edf6ef;}
+.market-promo span{margin-bottom:10px;font-size:12px;}
+.market-promo strong{font-family:'Bebas Neue',sans-serif;font-size:27px;line-height:.95;letter-spacing:.4px;}
+.market-promo i{position:absolute;right:18px;bottom:16px;font-size:28px;opacity:.08;}
+.hot-categories{max-width:1240px;margin:0 auto;padding:24px 24px 28px;}
+.hot-categories-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.hot-categories-header h2{margin:0;font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--ink);letter-spacing:.5px;}
+.hot-categories-header a{font-size:12px;color:#777;}
+.hot-category-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;}
+.hot-category-grid a{
+  min-height:116px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:12px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:var(--white);
+  color:var(--ink);
+}
+.hot-category-grid a:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow-sm);}
+.hot-category-grid i{display:none;}
+.hot-category-grid strong{font-size:13px;line-height:1.25;}
 .hero-split{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:380px;}
 .hero-half{position:relative;padding:56px 48px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;color:#fff;}
 .hero-half.b2b{background:var(--navy);}
@@ -199,6 +348,10 @@ button{font-family:inherit;}
   .hero-vs{display:none;}
   .product-grid{grid-template-columns:repeat(2,1fr);}
   .stat-strip .container{justify-content:flex-start;gap:30px;}
+  .landing-marketplace{grid-template-columns:180px minmax(0,1fr);}
+  .marketplace-promos{display:none;}
+  .market-slide-art{right:24px;width:150px;height:150px;}
+  .hot-category-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
 }
 @media(max-width:600px){
   .container,.section{padding-left:16px;padding-right:16px;}
@@ -606,6 +759,20 @@ button{
   .cat-rail-item{
     padding:13px 16px;
   }
+  .landing-marketplace{grid-template-columns:1fr;padding:0 16px;margin-top:16px;}
+  .browse-categories{display:none;}
+  .browse-categories h2{display:none;}
+  .browse-categories nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+  .browse-categories a{height:42px;}
+  .marketplace-slider{min-height:340px;}
+  .market-slide-content{padding:34px 24px 48px;}
+  .market-slide-content h1{font-size:39px;}
+  .market-slide-content span{max-width:280px;font-size:13px;}
+  .market-slide-art{right:-45px;top:44%;width:130px;height:130px;opacity:.5;}
+  .market-slider-dots{left:24px;}
+  .hot-categories{padding:20px 16px 24px;}
+  .hot-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .hot-category-grid a{min-height:100px;}
 
   .product-grid{
     grid-template-columns:repeat(2,minmax(0,1fr));
@@ -770,15 +937,15 @@ button{
    SELLER REFERENCE THEME — dark, cream and burnt-orange
    ============================================================ */
 :root{
-  --ink:#0d0d0d;
-  --surface:#f5f2ed;
-  --accent:#c8451a;
-  --accent-dark:#a33614;
-  --accent-dim:rgba(200,69,26,.08);
-  --accent-glow:rgba(200,69,26,.18);
-  --muted:#8a8580;
-  --border:#e0dcd6;
-  --input-bg:#faf9f7;
+  --ink:#18352d;
+  --surface:#f6f8f5;
+  --accent:#ff7a1a;
+  --accent-dark:#df6110;
+  --accent-dim:rgba(255,122,26,.10);
+  --accent-glow:rgba(255,122,26,.20);
+  --muted:#6f7d77;
+  --border:#dde6df;
+  --input-bg:#ffffff;
   --navy:var(--ink);
   --navy-2:#111111;
   --orange:var(--accent);
@@ -789,16 +956,16 @@ button{
   --dark:var(--ink);
   --text:#242424;
   --bg:var(--surface);
-  --bg-2:#ede8e1;
+  --bg-2:#edf3ef;
   --white:#ffffff;
   --radius:14px;
   --shadow-sm:0 1px 3px rgba(13,13,13,.05);
-  --shadow-md:0 8px 28px rgba(200,69,26,.12);
-  --header-black:#0d0d0d;
-  --header-main-blue:#26384a;
-  --header-nav-gray:#3b3b3b;
-  --hero-b2b-color:#26384a;
-  --hero-c2c-color:#0f766e;
+  --shadow-md:0 8px 28px rgba(24,53,45,.14);
+  --header-black:#123329;
+  --header-main-blue:#1d5a47;
+  --header-nav-gray:#f7f8f5;
+  --hero-b2b-color:#1d5a47;
+  --hero-c2c-color:#16805f;
 }
 
 body{
@@ -832,8 +999,8 @@ h1,h2,h3,h4,h5,
 
 .header-top{
   background:var(--header-black);
-  border-bottom:1px solid #222;
-  color:#aaa;
+  border-bottom:1px solid #1d4b3d;
+  color:#dce9e2;
 }
 
 .header-top a,
@@ -847,7 +1014,7 @@ h1,h2,h3,h4,h5,
 
 .header-main{
   background:var(--header-main-blue);
-  border-bottom:1px solid #1f1f1f;
+  border-bottom:1px solid #2b6957;
 }
 
 .site-logo span{
@@ -909,11 +1076,11 @@ h1,h2,h3,h4,h5,
 
 .nav-bar{
   background:var(--header-nav-gray);
-  border-bottom:1px solid #303030;
+  border-bottom:1px solid var(--border);
 }
 
 .nav-bar .container{
-  color:#888;
+  color:#52665d;
 }
 
 .nav-bar a:hover,

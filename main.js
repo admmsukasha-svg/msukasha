@@ -161,7 +161,35 @@ document.addEventListener('DOMContentLoaded', function () {
   highlightNav();
   updateCartCount();
   updateAuthButton();
+  initMarketplaceSlider();
 });
+
+function initMarketplaceSlider() {
+  const slider = document.getElementById('marketplace-slider');
+  if (!slider) return;
+  const slides = Array.from(slider.querySelectorAll('.market-slide'));
+  const dots = Array.from(slider.querySelectorAll('.market-slider-dots button'));
+  let current = 0;
+  let timer;
+
+  function showSlide(index) {
+    current = (index + slides.length) % slides.length;
+    slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+    dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+  }
+
+  function restartTimer() {
+    window.clearInterval(timer);
+    timer = window.setInterval(() => showSlide(current + 1), 5000);
+  }
+
+  dots.forEach((dot, index) => dot.addEventListener('click', () => {
+    showSlide(index);
+    restartTimer();
+  }));
+
+  restartTimer();
+}
 
 function injectHeader() {
   const el = document.getElementById('site-header');

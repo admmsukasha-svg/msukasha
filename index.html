@@ -8,7 +8,7 @@
   <meta name="description" content="msukasha - Pakistan's leading platform for B2B wholesale sourcing and C2C local classifieds.">
   <link rel="icon" type="image/png" href="Favicon/favicon.png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=20261213c">
+  <link rel="stylesheet" href="style.css?v=20261213d">
 </head>
 <body>
 
@@ -16,49 +16,85 @@
 
 <main>
 
-  <!-- HERO -->
-  <section class="hero-split">
-    <div class="hero-half b2b">
-      <span class="hero-eyebrow"><i class="fas fa-industry"></i> Wholesale sourcing</span>
-      <h1>Buy in bulk from verified factories</h1>
-      <p>Source products directly from manufacturers and wholesalers across Pakistan, with trade assurance on every order.</p>
-      <a href="./Pages/wholesale.html" class="hero-cta"><i class="fas fa-store"></i> Browse wholesale</a>
-    </div>
-    <div class="hero-half c2c">
-      <span class="hero-eyebrow"><i class="fas fa-camera"></i> Local classifieds</span>
-      <h1>Sell what you own to buyers nearby</h1>
-      <p>List a used phone, bike or furniture in minutes and reach people in your own city — free of charge.</p>
-      <a href="./Pages/post-free-ad.html" class="hero-cta"><i class="fas fa-plus-circle"></i> Post a free ad</a>
-    </div>
-    <div class="hero-vs">VS</div>
-  </section>
+  <!-- MARKETPLACE SLIDER -->
+  <section class="landing-marketplace" aria-label="Marketplace highlights">
+    <aside class="browse-categories">
+      <h2>Browse categories</h2>
+      <nav>
+        <a href="./Pages/shop.html?cat=electronics">Electronics</a>
+        <a href="./Pages/shop.html?cat=fashion">Fashion &amp; Apparel</a>
+        <a href="./Pages/shop.html?cat=home">Home &amp; Living</a>
+        <a href="./Pages/shop.html?cat=vehicles">Vehicles</a>
+        <a href="./Pages/shop.html?cat=industrial">Industrial</a>
+        <a href="./Pages/shop.html?cat=agriculture">Agriculture</a>
+        <a href="./Pages/shop.html?cat=sports">Sports &amp; Outdoors</a>
+        <a class="view-all" href="./Pages/categories.html">View all categories</a>
+      </nav>
+    </aside>
 
-  <!-- CATEGORY RAIL -->
-  <div class="cat-rail">
-    <div class="container">
-      <div class="cat-rail-row">
-        <a class="cat-rail-item" href="./Pages/shop.html?cat=electronics"><i class="fas fa-mobile-alt"></i>Electronics</a>
-        <a class="cat-rail-item" href="./Pages/shop.html?cat=fashion"><i class="fas fa-tshirt"></i>Fashion</a>
-        <a class="cat-rail-item" href="./Pages/shop.html?cat=home"><i class="fas fa-couch"></i>Home &amp; Living</a>
-        <a class="cat-rail-item" href="./Pages/shop.html?cat=vehicles"><i class="fas fa-car"></i>Vehicles</a>
-        <a class="cat-rail-item" href="./Pages/shop.html?cat=industrial"><i class="fas fa-industry"></i>Industrial</a>
-        <a class="cat-rail-item" href="./Pages/shop.html?cat=agriculture"><i class="fas fa-seedling"></i>Agriculture</a>
-        <a class="cat-rail-item" href="./Pages/shop.html?cat=sports"><i class="fas fa-futbol"></i>Sports</a>
-        <a class="cat-rail-item" href="./Pages/shop.html?cat=tools"><i class="fas fa-tools"></i>Tools</a>
-        <a class="cat-rail-item view-all" href="./Pages/categories.html"><i class="fas fa-plus-circle"></i>View All Categories</a>
+    <div class="marketplace-slider" id="marketplace-slider">
+      <article class="market-slide active">
+        <div class="market-slide-content">
+          <p>Wholesale marketplace</p>
+          <h1>Buy direct from<br>verified suppliers</h1>
+          <span>Compare bulk prices, set quantities and trade safely across Pakistan.</span>
+          <a href="./Pages/wholesale.html">Shop wholesale</a>
+        </div>
+        <div class="market-slide-art" aria-hidden="true"><i class="fas fa-building"></i></div>
+      </article>
+      <article class="market-slide">
+        <div class="market-slide-content">
+          <p>Local marketplace</p>
+          <h1>Sell what you own<br>to buyers nearby</h1>
+          <span>Post a used phone, vehicle or furniture ad and reach buyers in your city.</span>
+          <a href="./Pages/post-free-ad.html">Post a free ad</a>
+        </div>
+        <div class="market-slide-art" aria-hidden="true"><i class="fas fa-camera"></i></div>
+      </article>
+      <article class="market-slide">
+        <div class="market-slide-content">
+          <p>Grow with msukasha</p>
+          <h1>Reach more buyers<br>across Pakistan</h1>
+          <span>Advertise your store and grow your business with verified marketplace traffic.</span>
+          <a href="./Pages/advertise.html">Advertise with us</a>
+        </div>
+        <div class="market-slide-art" aria-hidden="true"><i class="fas fa-chart-line"></i></div>
+      </article>
+      <div class="market-slider-dots" aria-label="Slider slides">
+        <button class="active" type="button" aria-label="Slide 1"></button>
+        <button type="button" aria-label="Slide 2"></button>
+        <button type="button" aria-label="Slide 3"></button>
       </div>
     </div>
-  </div>
 
-  <!-- PLATFORM STATS -->
-  <div class="stat-strip">
-    <div class="container">
-      <div><span class="stat-num">50,000+</span><span class="stat-label">Verified Suppliers</span></div>
-      <div><span class="stat-num">200,000+</span><span class="stat-label">Active Listings</span></div>
-      <div><span class="stat-num">1.2M+</span><span class="stat-label">Registered Users</span></div>
-      <div><span class="stat-num">100+</span><span class="stat-label">Cities Covered</span></div>
+    <aside class="marketplace-promos">
+      <a class="market-promo yellow" href="./Pages/c2c.html">
+        <span>Free local ads</span>
+        <strong>Sell in<br>your city</strong>
+        <i class="fas fa-location-dot"></i>
+      </a>
+      <a class="market-promo cream" href="./Pages/advertise.html">
+        <span>Grow your business</span>
+        <strong>Advertise<br>with us</strong>
+        <i class="fas fa-bullhorn"></i>
+      </a>
+    </aside>
+  </section>
+
+  <section class="hot-categories">
+    <div class="hot-categories-header">
+      <h2>Hot categories</h2>
+      <a href="./Pages/categories.html">View all</a>
     </div>
-  </div>
+    <div class="hot-category-grid">
+      <a href="./Pages/shop.html?cat=electronics"><i class="fas fa-mobile-alt"></i><strong>Mobiles &amp;<br>Electronics</strong></a>
+      <a href="./Pages/shop.html?cat=fashion"><i class="fas fa-shirt"></i><strong>Fashion &amp;<br>Apparel</strong></a>
+      <a href="./Pages/shop.html?cat=home"><i class="fas fa-couch"></i><strong>Home &amp;<br>Furniture</strong></a>
+      <a href="./Pages/shop.html?cat=vehicles"><i class="fas fa-motorcycle"></i><strong>Vehicles &amp;<br>Bikes</strong></a>
+      <a href="./Pages/shop.html?cat=industrial"><i class="fas fa-screwdriver-wrench"></i><strong>Industrial<br>Equipment</strong></a>
+      <a href="./Pages/shop.html?cat=tools"><i class="fas fa-tools"></i><strong>Tools &amp;<br>Hardware</strong></a>
+    </div>
+  </section>
 
   <!-- B2B WHOLESALE -->
   <section class="section" style="--zone:var(--orange-dark);">
