@@ -2,7 +2,7 @@
    msukasha — shared design (all pages)
    Fonts: Space Grotesk (headings) + Inter (body)
    ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 
 :root{
   --navy:#132A3D;
@@ -764,4 +764,562 @@ button{
   .container{
     min-width:0;
   }
+}
+
+/* ============================================================
+   SELLER REFERENCE THEME — dark, cream and burnt-orange
+   ============================================================ */
+:root{
+  --ink:#0d0d0d;
+  --surface:#f5f2ed;
+  --accent:#c8451a;
+  --accent-dark:#a33614;
+  --accent-dim:rgba(200,69,26,.08);
+  --accent-glow:rgba(200,69,26,.18);
+  --muted:#8a8580;
+  --border:#e0dcd6;
+  --input-bg:#faf9f7;
+  --navy:var(--ink);
+  --navy-2:#111111;
+  --orange:var(--accent);
+  --orange-dark:var(--accent-dark);
+  --orange-light:var(--accent-dim);
+  --teal:#0f766e;
+  --teal-dark:#0a4e44;
+  --dark:var(--ink);
+  --text:#242424;
+  --bg:var(--surface);
+  --bg-2:#ede8e1;
+  --white:#ffffff;
+  --radius:14px;
+  --shadow-sm:0 1px 3px rgba(13,13,13,.05);
+  --shadow-md:0 8px 28px rgba(200,69,26,.12);
+}
+
+body{
+  background-color:var(--surface);
+  background-image:none;
+  font-family:'DM Sans',system-ui,sans-serif;
+  color:var(--text);
+}
+
+h1,h2,h3,h4,h5,
+.section-title,
+.section-tag,
+.hero-half h1,
+.page-hero h1,
+.auth-heading h1,
+.card h3,
+.footer-col h5,
+.footer-logo,
+.stat-num,
+.card-price,
+.price-big,
+.sec-title{
+  font-family:'Bebas Neue',sans-serif;
+  letter-spacing:.5px;
+}
+
+.site-header{
+  background:var(--ink);
+  box-shadow:0 1px 0 rgba(255,255,255,.08);
+}
+
+.header-top{
+  background:var(--ink);
+  border-bottom:1px solid #1f1f1f;
+  color:#777;
+}
+
+.header-top a,
+.header-top-links a{
+  color:#888;
+}
+
+.header-top a:hover{
+  color:#fff;
+}
+
+.header-main{
+  background:var(--ink);
+  border-bottom:1px solid #1f1f1f;
+}
+
+.site-logo span{
+  color:#fff;
+  font-family:'Bebas Neue',sans-serif;
+  text-transform:uppercase;
+  letter-spacing:2px;
+}
+
+.search-form{
+  background:#faf9f7;
+  border:0;
+  border-radius:10px;
+}
+
+.search-form select{
+  background:#ece8e2;
+  border-right:1px solid #ddd7ce;
+  color:#777;
+}
+
+.search-form input{
+  color:var(--ink);
+}
+
+.search-form button,
+.hdr-btn.primary-btn,
+.btn-primary,
+.btn-teal,
+.btn-pay,
+.promo-cta{
+  background:var(--accent);
+  color:#fff;
+  border-radius:10px;
+  box-shadow:none;
+}
+
+.search-form button:hover,
+.hdr-btn.primary-btn:hover,
+.btn-primary:hover,
+.btn-teal:hover,
+.btn-pay:hover{
+  background:var(--accent-dark);
+  transform:translateY(-1px);
+}
+
+.hdr-btn{
+  color:#888;
+}
+
+.hdr-btn i{
+  color:#aaa;
+}
+
+.hdr-btn:hover{
+  background:#1a1a1a;
+  color:#fff;
+}
+
+.nav-bar{
+  background:var(--ink);
+  border-bottom:1px solid #1f1f1f;
+}
+
+.nav-bar .container{
+  color:#888;
+}
+
+.nav-bar a:hover,
+.nav-bar a.active{
+  color:var(--accent);
+}
+
+.nav-bar a.all-cats{
+  color:#aaa;
+}
+
+.hero-split,
+.page-hero,
+.admin-hero,
+.payment-hero,
+.payment-wrap > .payment-hero{
+  background:var(--ink);
+}
+
+.hero-half.b2b,
+.hero-half.c2c{
+  background:var(--ink);
+}
+
+.hero-half.c2c{
+  background:#151515;
+  border-left:1px solid #242424;
+}
+
+.hero-half::after,
+.page-hero::after,
+.admin-hero::after{
+  opacity:.08;
+  background-image:radial-gradient(circle at 75% 20%,rgba(200,69,26,.22),transparent 36%);
+}
+
+.hero-eyebrow,
+.section-tag,
+.sec-eyebrow,
+.breadcrumb a,
+.prose a,
+.see-all:hover,
+.cat-rail-item i,
+.cat-tile i{
+  color:var(--accent);
+}
+
+.hero-cta,
+.promo-cta,
+.cta-banner .btn-white{
+  background:#fff;
+  color:var(--accent);
+  border-radius:10px;
+  font-family:'Bebas Neue',sans-serif;
+  letter-spacing:1px;
+}
+
+.hero-vs{
+  background:var(--surface);
+  color:var(--ink);
+  box-shadow:0 0 0 5px var(--surface);
+}
+
+.cat-rail,
+.cat-rail-item,
+.nav-bar,
+.nav-bar .container,
+.header-main,
+.header-top,
+.header-top a{
+  color:inherit;
+}
+
+.cat-rail,
+.cat-rail-item,
+.card,
+.feature-card,
+.info-card,
+.form-card,
+.filter-card,
+.summary-card,
+.payment-card,
+.table-wrap,
+.tblwrap,
+.ads-table-wrap,
+.cat-tile,
+.auth-shell,
+.store-panel,
+.order-card,
+.stat-card,
+.sc,
+.pkg,
+.tab-panel,
+.panel,
+.trust-row,
+.company-table,
+.inbox,
+.modal,
+.message-thread,
+.cart-row,
+.meta-list{
+  background:#fff;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:none;
+}
+
+.card:hover,
+.feature-card:hover,
+.cat-tile:hover,
+.product-card:hover,
+.stat-card:hover,
+.pkg:hover{
+  border-color:var(--accent);
+  box-shadow:0 8px 28px rgba(200,69,26,.08);
+  transform:translateY(-3px);
+}
+
+.section-title,
+.sec-title,
+.prose h2,
+.prose h3,
+.feature-card h3,
+.detail-info h1,
+.auth-heading h1,
+.payment-card h2,
+.admin-toolbar h2,
+.card h3{
+  color:var(--ink);
+}
+
+.section-sub,
+.sec-sub,
+.card p,
+.feature-card p,
+.prose p,
+.prose li,
+.muted,
+.cart-unit,
+.cart-sub,
+.meta-list span,
+.method-note,
+.secure-note,
+.footer-desc,
+.footer-brand p,
+.footer-col a,
+.footer-links a,
+.footer-bottom,
+.footer-bottom a{
+  color:var(--muted);
+}
+
+.btn-outline,
+.card-btn,
+.tab-btn,
+.auth-mode-toggle,
+.social-button,
+.admin-btn,
+.pager button,
+.seg button{
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  background:#fff;
+  color:var(--ink);
+}
+
+.btn-outline:hover,
+.card-btn:hover,
+.tab-btn.active,
+.auth-mode-toggle:hover,
+.social-button:hover,
+.admin-btn:hover,
+.pager button.on,
+.seg button.on{
+  border-color:var(--accent);
+  color:var(--accent);
+  background:#fff;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea,
+.field input,
+.field select,
+.field textarea,
+.filters input,
+.filters select,
+.auth-field input,
+.auth-field select,
+.news input,
+.reply textarea{
+  background:var(--input-bg);
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  color:var(--ink);
+  outline:none;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus,
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.filters input:focus,
+.filters select:focus,
+.auth-field input:focus,
+.auth-field select:focus,
+.reply textarea:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-dim);
+  background:#fff;
+}
+
+.page-hero{
+  color:#fff;
+  border-radius:0;
+}
+
+.page-hero h1,
+.page-hero p,
+.admin-hero h1,
+.admin-hero p,
+.payment-hero h1,
+.payment-hero p{
+  color:#fff;
+}
+
+.page-hero p,
+.admin-hero p,
+.payment-hero p{
+  color:#777;
+}
+
+.breadcrumb,
+.crumbs{
+  color:#777;
+}
+
+.breadcrumb i,
+.crumbs i{
+  color:#555;
+}
+
+.breadcrumb a:hover,
+.crumbs a:hover{
+  color:#fff;
+}
+
+.stat-strip,
+.msukasha-ad-box,
+.promo-strip,
+.cta-banner,
+.panel.navy,
+.panel.teal,
+.news,
+.side,
+.auth-main,
+.auth-page{
+  background:var(--ink);
+  color:#fff;
+  border-radius:14px;
+}
+
+.promo-strip{
+  background:var(--accent);
+}
+
+.promo-strip p,
+.promo-strip h2,
+.msukasha-ad-content p,
+.news h3,
+.panel h3,
+.panel p{
+  color:#eee;
+}
+
+.side button.on,
+.tab-btn.active,
+.steps div.on,
+.pill,
+.badge,
+.detail-tag,
+.card-badge,
+.status-pill{
+  background:var(--accent);
+  color:#fff;
+  border-color:var(--accent);
+}
+
+.side button{
+  color:#aaa;
+}
+
+.side button:hover{
+  background:#1f1f1f;
+  color:#fff;
+}
+
+.footer,
+.site-footer,
+footer.site{
+  background:var(--ink);
+  color:#777;
+  border-radius:0;
+  margin-top:60px;
+  padding-top:52px;
+}
+
+.footer h4,
+.footer-col h5,
+.footer-logo,
+.footer .cols h4,
+.footer-bottom p,
+.social-link,
+.socials a{
+  color:#fff;
+}
+
+.footer-links a,
+.footer-bottom a,
+.footer p,
+.footer-desc,
+.social-link,
+.socials a,
+.footer-bottom p,
+.footer-bottom{
+  color:#777;
+}
+
+.footer-links a:hover,
+.footer-bottom a:hover,
+.social-link:hover,
+.socials a:hover{
+  color:var(--accent);
+}
+
+.social-link:hover,
+.socials a:hover{
+  background:var(--accent);
+  color:#fff;
+}
+
+.footer-divider,
+.footer-bottom,
+.footer-grid,
+.footer .cols,
+.footer-bottom .container{
+  border-top-color:#1b1b1b;
+}
+
+.auth-page{
+  background:var(--ink);
+}
+
+.auth-main{
+  background:var(--ink);
+}
+
+.auth-shell{
+  border:1px solid #2a2a2a;
+  border-radius:18px;
+  box-shadow:0 18px 60px rgba(0,0,0,.28);
+}
+
+.auth-submit,
+.auth-social .social-button{
+  border-radius:10px;
+  font-family:'Bebas Neue',sans-serif;
+  letter-spacing:1.5px;
+}
+
+.auth-submit{
+  background:var(--accent);
+  color:#fff;
+}
+
+.auth-submit:hover{
+  background:var(--accent-dark);
+}
+
+.auth-illustration{
+  background:#ebe7df;
+}
+
+.callout,
+.lead-result,
+.highlight-box,
+.note,
+.note.info,
+.note.ok{
+  background:var(--accent-dim);
+  border:1.5px solid var(--accent-glow);
+  border-left:4px solid var(--accent);
+  color:var(--text);
+  border-radius:12px;
+}
+
+.feature-card.teal .ficon,
+.zone-c2c .detail-tag,
+.zone-c2c .card-badge,
+.zone-c2c .card-btn.solid,
+.zone-c2c .btn-primary{
+  background:var(--teal);
+  border-color:var(--teal);
+  color:#fff;
+}
+
+.zone-c2c .card-price,
+.zone-c2c .price-big,
+.zone-c2c .card-btn,
+.zone-c2c .detail-tag{
+  color:var(--teal-dark);
 }
