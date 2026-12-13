@@ -432,3 +432,336 @@ a.feature-card .more{display:inline-block;margin-top:12px;font-size:13px;font-we
   .auth-illustration{display:none;}
   .auth-heading h1{font-size:38px;}
 }
+
+/* ── UNIFIED PAGE SHELL — shared consistency for every inner page ── */
+:focus-visible{
+  outline:3px solid rgba(255,102,0,.35);
+  outline-offset:3px;
+}
+
+.site-header,
+.site-footer{
+  width:100%;
+}
+
+.header-main .container{
+  min-width:0;
+}
+
+.header-actions{
+  min-width:0;
+}
+
+.nav-bar .container{
+  scrollbar-width:thin;
+  scrollbar-color:var(--border) transparent;
+}
+
+.page-hero h1,
+.auth-heading h1{
+  text-wrap:balance;
+}
+
+.card,
+.feature-card,
+.info-card,
+.form-card,
+.filter-card,
+.summary-card,
+.payment-card,
+.store-panel{
+  min-width:0;
+}
+
+input,
+select,
+textarea,
+button{
+  max-width:100%;
+}
+
+.table-wrap,
+.tblwrap,
+.ads-table-wrap,
+.inbox,
+.seller-product-table,
+.messages-layout{
+  max-width:100%;
+  overflow-x:auto;
+}
+
+.breadcrumb{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px;
+}
+
+.breadcrumb i{
+  margin:0 3px;
+}
+
+.footer-grid{
+  align-items:start;
+}
+
+.footer-col,
+.footer-brand{
+  min-width:0;
+}
+
+.footer-links a,
+.footer-brand p{
+  overflow-wrap:anywhere;
+}
+
+@media(max-width:1000px){
+  .header-main .container{
+    gap:12px;
+  }
+
+  .header-actions{
+    margin-left:auto;
+  }
+
+  .nav-bar .container{
+    gap:20px;
+  }
+
+  .footer-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:680px){
+  .header-top{
+    font-size:11px;
+  }
+
+  .header-main .container{
+    height:auto;
+    min-height:68px;
+  }
+
+  .site-logo img{
+    height:36px;
+  }
+
+  .search-form{
+    height:46px;
+  }
+
+  .search-form select{
+    display:none;
+  }
+
+  .search-form input{
+    padding:0 12px;
+    font-size:14px;
+  }
+
+  .search-form button{
+    padding:0 14px;
+  }
+
+  .search-form button i{
+    margin:0;
+  }
+
+  .header-actions{
+    gap:2px;
+  }
+
+  .hdr-btn{
+    width:38px;
+    height:38px;
+    justify-content:center;
+    padding:6px;
+  }
+
+  .hdr-btn.primary-btn{
+    width:auto;
+    min-width:38px;
+    padding:8px 10px;
+  }
+
+  .nav-bar .container{
+    height:44px;
+    gap:18px;
+  }
+
+  .hero-split{
+    min-height:0;
+  }
+
+  .hero-half{
+    min-height:280px;
+  }
+
+  .stat-strip .container{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .cat-rail-item{
+    padding:13px 16px;
+  }
+
+  .product-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .card-img{
+    height:130px;
+  }
+
+  .card-name{
+    min-height:36px;
+  }
+
+  .catalog-grid,
+  .feature-grid,
+  .cat-grid,
+  .steps,
+  .pkgs,
+  .stats,
+  .trust-row,
+  .trust{
+    grid-template-columns:1fr;
+  }
+
+  .catalog-toolbar,
+  .section-header,
+  .footer-bottom,
+  .toolbar,
+  .admin-toolbar{
+    align-items:flex-start;
+  }
+
+  .section-header{
+    flex-direction:column;
+  }
+
+  .detail-visual{
+    height:280px;
+  }
+
+  .detail-info h1{
+    font-size:24px;
+  }
+
+  .detail-actions,
+  .form-actions,
+  .btns{
+    width:100%;
+  }
+
+  .detail-actions > *,
+  .form-actions > *,
+  .btns > *{
+    flex:1 1 auto;
+  }
+
+  .cart-row{
+    grid-template-columns:64px minmax(0,1fr);
+  }
+
+  .cart-thumb{
+    width:64px;
+  }
+
+  .cart-side{
+    grid-column:1/-1;
+  }
+
+  .footer-grid{
+    grid-template-columns:1fr;
+  }
+
+  .footer-grid,
+  .trust-row,
+  .promo-strip,
+  .msukasha-ad-box{
+    gap:20px;
+  }
+
+  .tabs{
+    overflow-x:auto;
+  }
+
+  .tab-btn{
+    white-space:nowrap;
+  }
+
+  .payment-grid,
+  .pk-intl,
+  .listing,
+  .dash,
+  .inbox,
+  .pd,
+  .split,
+  .banners,
+  .two-col{
+    grid-template-columns:1fr;
+  }
+
+  .side{
+    position:static;
+  }
+
+  footer.site,
+  .site-footer{
+    padding-top:38px;
+  }
+}
+
+@media(max-width:420px){
+  .container,
+  .section{
+    padding-left:12px;
+    padding-right:12px;
+  }
+
+  .header-main .container{
+    gap:8px;
+  }
+
+  .header-actions .hdr-btn:not(.primary-btn):nth-child(1),
+  .header-actions .hdr-btn:not(.primary-btn):nth-child(2){
+    display:none;
+  }
+
+  .hero-half h1{
+    font-size:24px;
+  }
+
+  .hero-half p{
+    font-size:14px;
+  }
+
+  .product-grid{
+    grid-template-columns:1fr;
+  }
+
+  .card-img{
+    height:190px;
+  }
+
+  .stat-strip .container{
+    gap:14px;
+  }
+
+  .stat-num{
+    font-size:20px;
+  }
+
+  .page-hero .container{
+    padding-top:28px;
+    padding-bottom:28px;
+  }
+
+  .narrow,
+  .container{
+    min-width:0;
+  }
+}
