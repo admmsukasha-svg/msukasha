@@ -49,10 +49,6 @@ function getHeaderHtml(pageBase, rootBase) {
       <button type="submit"><i class="fas fa-search"></i> Search</button>
     </form>
     <div class="header-actions">
-      <a href="http://sellermsukasha.com/" class="hdr-btn">
-        <i class="fas fa-user"></i>
-        <span>Seller Account</span>
-      </a>
       <a href="${pageBase}seller-dashboard.html" class="hdr-btn">
         <i class="fas fa-chart-line"></i>
         <span>Seller Dashboard</span>
