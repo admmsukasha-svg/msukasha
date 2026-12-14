@@ -102,6 +102,16 @@
     </div>
   </section>
 
+  <section class="section" id="advertisement-section" style="display:none;padding-top:8px;">
+    <div class="section-header">
+      <div>
+        <div class="section-tag">SPONSORED</div>
+        <h2 class="section-title">Featured Advertisements</h2>
+      </div>
+    </div>
+    <div id="ad-slider" hidden></div>
+  </section>
+
   <!-- B2B WHOLESALE -->
   <section class="section" style="--zone:var(--orange-dark);">
     <div class="section-header">
@@ -320,5 +330,25 @@
 
 <script src="main.js"></script>
 <script src="api.js"></script>
+<link rel="stylesheet" href="ad-slider.css">
+<script src="ad-slider.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!window.AdSlider) return;
+    AdSlider.mount('#ad-slider', {
+      api: window.MSUKASHA_API_ORIGIN || '',
+      onAds: function (ads) {
+        var section = document.getElementById('advertisement-section');
+        if (section) section.style.display = ads.length ? '' : 'none';
+      },
+      onImpression: function (ad) {
+        if (ad && (ad.id || ad._id)) apiRecordAdImpression(ad.id || ad._id).catch(function () {});
+      },
+      onClick: function (ad) {
+        if (ad && (ad.id || ad._id)) apiRecordAdClick(ad.id || ad._id).catch(function () {});
+      }
+    });
+  });
+</script>
 </body>
 </html>

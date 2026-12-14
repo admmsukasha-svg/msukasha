@@ -146,7 +146,7 @@ function getFooterHtml(pageBase, rootBase) {
 <div class="footer-bottom">
   <div class="container">
     &copy; 2026 msukasha.com &mdash; Empowering Trade Across Pakistan. All rights reserved.
-    <a href="${pageBase}admin_ads.html">Ad Management</a>
+    ${getUser() && getUser().role === 'admin' ? `<a href="${pageBase}admin_ads.html">Ad Management</a>` : ''}
   </div>
 </div>
 `;

@@ -785,3 +785,18 @@ async function apiRecordAdClick(id) {
     }
   );
 }
+
+async function apiAdminGetAdAnalytics(id, days = 30) {
+  const data = await apiFetch(
+    "/api/admin/business-ads/" + encodeURIComponent(id) + "/analytics?days=" + encodeURIComponent(days),
+    { headers: authHeaders() }
+  );
+  return data;
+}
+
+async function apiAdminGetAdDocumentation(id) {
+  return await apiFetch(
+    "/api/admin/business-ads/" + encodeURIComponent(id) + "/documentation",
+    { headers: authHeaders() }
+  );
+}

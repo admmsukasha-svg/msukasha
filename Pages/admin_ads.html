@@ -87,7 +87,7 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 15px;
       margin-bottom: 25px;
     }
@@ -433,6 +433,16 @@
         <strong id="totalClicks">0</strong>
         <span>Total Clicks</span>
       </div>
+      <div class="stat-card">
+        <div class="icon"><i class="fas fa-eye"></i></div>
+        <strong id="totalImpressions">0</strong>
+        <span>Total Impressions</span>
+      </div>
+      <div class="stat-card">
+        <div class="icon"><i class="fas fa-percentage"></i></div>
+        <strong id="averageCtr">0.00%</strong>
+        <span>Average CTR</span>
+      </div>
     </section>
 
     <section>
@@ -538,6 +548,9 @@
       </div>
 
       <div class="modal-footer">
+        <button class="admin-btn" id="downloadAdDocsBtn">
+          <i class="fas fa-file-download"></i> Download Complete Record
+        </button>
         <button class="admin-btn success" id="modalApproveBtn">
           <i class="fas fa-check"></i> Approve
         </button>
@@ -654,11 +667,18 @@
         (sum, ad) => sum + Number(ad.clicks || 0),
         0
       );
+      const impressions = allAds.reduce(
+        (sum, ad) => sum + Number(ad.impressions || 0),
+        0
+      );
 
       document.getElementById('totalAds').textContent = total;
       document.getElementById('pendingAds').textContent = pending;
       document.getElementById('approvedAds').textContent = approved;
       document.getElementById('totalClicks').textContent = clicks;
+      document.getElementById('totalImpressions').textContent = impressions;
+      document.getElementById('averageCtr').textContent =
+        (impressions ? clicks / impressions * 100 : 0).toFixed(2) + '%';
     }
 
     function renderAds() {
@@ -840,7 +860,35 @@
       approveBtn.onclick = () => approveAd(id);
       rejectBtn.onclick = () => rejectAd(id);
 
+      const docsBtn = document.getElementById('downloadAdDocsBtn');
+      docsBtn.onclick = () => downloadAdDocumentation(id);
+
+      apiAdminGetAdAnalytics(id, 30).then(analytics => {
+        const grid = document.getElementById('adDetails');
+        grid.insertAdjacentHTML('beforeend', `
+          <div class="detail-item"><small>All-Time Recorded Impressions</small><strong>${Number(analytics.impressions || 0)}</strong></div>
+          <div class="detail-item"><small>All-Time Recorded Clicks</small><strong>${Number(analytics.clicks || 0)}</strong></div>
+          <div class="detail-item"><small>All-Time CTR</small><strong>${Number(analytics.ctr || 0).toFixed(2)}%</strong></div>
+        `);
+      }).catch(error => console.error('Advertisement analytics error:', error));
+
       document.getElementById('adModal').classList.add('show');
+    }
+
+    async function downloadAdDocumentation(id) {
+      try {
+        const record = await apiAdminGetAdDocumentation(id);
+        const blob = new Blob([JSON.stringify(record, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `msukasha-ad-${id}-complete-record.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast('Complete advertisement record downloaded.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Unable to download the advertisement record.', 'error');
+      }
     }
 
     function closeAdModal() {
