@@ -146,6 +146,7 @@ function getFooterHtml(pageBase, rootBase) {
 <div class="footer-bottom">
   <div class="container">
     &copy; 2026 msukasha.com &mdash; Empowering Trade Across Pakistan. All rights reserved.
+    <a href="${pageBase}ad-analytics.html">Ad Analytics</a>
     ${getUser() && getUser().role === 'admin' && String(getUser().email || '').toLowerCase() === 'majid@msukasha.com' ? `<a href="${pageBase}admin_ads.html">Ad Management</a>` : ''}
   </div>
 </div>

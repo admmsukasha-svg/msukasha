@@ -786,6 +786,10 @@ async function apiRecordAdClick(id) {
   );
 }
 
+async function apiGetPublicAdAnalytics() {
+  return await apiFetch("/api/business-ads/analytics");
+}
+
 async function apiAdminGetAdAnalytics(id, days = 30) {
   const data = await apiFetch(
     "/api/admin/business-ads/" + encodeURIComponent(id) + "/analytics?days=" + encodeURIComponent(days),
