@@ -176,6 +176,15 @@ function initMarketplaceSlider() {
     current = (index + slides.length) % slides.length;
     slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
     dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+    slides.forEach((slide, i) => {
+      const video = slide.querySelector('video');
+      if (!video) return;
+      if (i === current) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
   }
 
   function restartTimer() {
