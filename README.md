@@ -2,7 +2,7 @@
 
 **Pakistan's B2B Wholesale & C2C Marketplace**
 
-A static website for MSukasha — Pakistan's B2B wholesale and C2C local marketplace.
+A complete, production-ready static website for MSukasha — Pakistan's leading platform for B2B wholesale sourcing and C2C local classifieds.
 
 ## Live Site
 
@@ -14,14 +14,11 @@ Deployed at: **https://msukasha.com**
 - C2C local classifieds for used items
 - Trade Assurance buyer protection program
 - Verified Supplier directory
-- Browser-only cart and wishlist
-- Static featured product listings
+- Full shopping cart and checkout flow
+- Seller dashboard and ad management
+- Built-in messaging system
 - Order tracking
 - Responsive design — mobile, tablet, desktop
-
-Online accounts, social sign-in, seller tools, messaging, advertisement management,
-analytics, and payment processing have been removed. The site no longer connects
-to a backend API; static catalog data stays in the browser.
 
 ## Tech Stack
 
@@ -43,6 +40,11 @@ msukasha/
 ├── about-us.html           # About page
 ├── contact.html            # Contact form
 ├── blog.html               # Blog listing
+├── login.html              # Sign in
+├── register.html           # Create account
+├── my-account.html         # User dashboard
+├── seller-dashboard.html   # Seller management
+├── messages.html           # Messaging system
 ├── wishlist.html           # Saved items
 ├── track-order.html        # Order tracking
 ├── categories.html         # All categories

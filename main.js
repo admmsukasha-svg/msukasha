@@ -49,6 +49,10 @@ function getHeaderHtml(pageBase, rootBase) {
       <button type="submit"><i class="fas fa-search"></i> Search</button>
     </form>
     <div class="header-actions">
+      <a href="${pageBase}seller-dashboard.html" class="hdr-btn">
+        <i class="fas fa-chart-line"></i>
+        <span>Seller Dashboard</span>
+      </a>
       <a href="${pageBase}wishlist.html" class="hdr-btn">
         <i class="far fa-heart"></i>
         <span>Wishlist</span>
@@ -57,9 +61,9 @@ function getHeaderHtml(pageBase, rootBase) {
         <i class="fas fa-shopping-cart"></i>
         <span>Cart <span id="cart-count"></span></span>
       </a>
-      <a href="${pageBase}contact.html" class="hdr-btn primary-btn">
-        <i class="fas fa-phone"></i>
-        <span>Contact Us</span>
+      <a href="${pageBase}login.html" class="hdr-btn primary-btn" id="auth-btn">
+        <i class="fas fa-user"></i>
+        <span id="auth-label">Sign In</span>
       </a>
     </div>
   </div>
@@ -73,6 +77,7 @@ function getHeaderHtml(pageBase, rootBase) {
     <a href="${pageBase}verified-suppliers.html">Verified Suppliers</a>
     <a href="${pageBase}logistics-service.html">Logistics</a>
     <a href="${pageBase}blog.html">Blog</a>
+    <a href="${pageBase}advertise.html">Advertise</a>
     <a href="${pageBase}contact.html">Contact</a>
   </div>
 </nav>
@@ -100,6 +105,7 @@ function getFooterHtml(pageBase, rootBase) {
         <a href="${pageBase}about-us.html">About Us</a>
         <a href="${pageBase}careers.html">Careers</a>
         <a href="${pageBase}blog.html">Blog</a>
+        <a href="${pageBase}advertise.html">Advertise With Us</a>
         <a href="${pageBase}contact.html">Contact Us</a>
         <a href="${pageBase}terms and conditions.html">Terms &amp; Conditions</a>
       </div>
@@ -140,6 +146,8 @@ function getFooterHtml(pageBase, rootBase) {
 <div class="footer-bottom">
   <div class="container">
     &copy; 2026 msukasha.com &mdash; Empowering Trade Across Pakistan. All rights reserved.
+    <a href="${pageBase}ad-analytics.html">Ad Analytics</a>
+    ${getUser() && getUser().role === 'admin' && String(getUser().email || '').toLowerCase() === 'majid@msukasha.com' ? `<a href="${pageBase}admin_ads.html">Ad Management</a>` : ''}
   </div>
 </div>
 `;
@@ -153,6 +161,7 @@ document.addEventListener('DOMContentLoaded', function () {
   injectFooter();
   highlightNav();
   updateCartCount();
+  updateAuthButton();
   initMarketplaceSlider();
 });
 
@@ -200,6 +209,7 @@ function injectHeader() {
     el.innerHTML = getHeaderHtml(pageBase, rootBase);
     // Re-run after injection
     updateCartCount();
+    updateAuthButton();
     highlightNav();
   }
 }
@@ -221,6 +231,35 @@ function highlightNav() {
       link.classList.add('active');
     }
   });
+}
+
+/* ============================================================
+   AUTH SESSION (localStorage based)
+   ============================================================ */
+function getUser() {
+  try { return JSON.parse(localStorage.getItem('msukasha_user') || 'null'); } catch { return null; }
+}
+function setUser(user) {
+  localStorage.setItem('msukasha_user', JSON.stringify(user));
+}
+function logout() {
+  localStorage.removeItem('msukasha_user');
+  showToast('Logged out successfully.', 'info');
+  setTimeout(() => window.location.href = `${getRootBase()}index.html`, 1000);
+}
+function updateAuthButton() {
+  const user = getUser();
+  const btn = document.getElementById('auth-btn');
+  const label = document.getElementById('auth-label');
+  if (!btn || !label) return;
+  const base = getPageBase();
+  if (user) {
+    btn.href = `${base}my-account.html`;
+    label.textContent = user.name ? user.name.split(' ')[0] : 'My Account';
+  } else {
+    btn.href = `${base}login.html`;
+    label.textContent = 'Sign In';
+  }
 }
 
 /* ============================================================
@@ -429,7 +468,8 @@ function getProductById(id) { return MS_PRODUCTS.find(p => p.id === id) || null;
 function getCategoryName(id) { const c = MS_CATEGORIES.find(x => x.id === id); return c ? c.name : id; }
 function msImg(p) {
   const image = p.img || (Array.isArray(p.images) && p.images[0]) || p.fallback || '';
-  return /^https?:\/\//i.test(image)
+  if (/^\/api\//i.test(image)) return (window.MSUKASHA_API_ORIGIN || '') + image;
+  return p.remote || /^https?:\/\//i.test(image)
     ? image
     : getRootBase() + 'images/' + image;
 }
@@ -449,13 +489,25 @@ function goToDetail(id, type) {
 }
 function msCart(id) {
   const p = getProductById(id);
-  if (!p) return;
-  addToCart({ id: p.id, name: p.short, price: p.price, type: p.type, img: msImg(p) });
+  if (p) {
+    addToCart({ id: p.id, name: p.short, price: p.price, type: p.type, img: msImg(p) });
+    return;
+  }
+  if (typeof apiGetProduct !== 'function') return;
+  apiGetProduct(id).then(({ product }) => {
+    addToCart({ id: product.id || product._id, name: product.short || product.name, price: product.price, type: product.type, img: product.img });
+  }).catch(error => showToast(error.message || 'Could not add this product to your cart.', 'error'));
 }
 function msWish(id) {
   const p = getProductById(id);
-  if (!p) return;
-  addToWishlist({ id: p.id, name: p.short, price: p.price, type: p.type, img: msImg(p) });
+  if (p) {
+    addToWishlist({ id: p.id, name: p.short, price: p.price, type: p.type, img: msImg(p) });
+    return;
+  }
+  if (typeof apiGetProduct !== 'function') return;
+  apiGetProduct(id).then(({ product }) => {
+    addToWishlist({ id: product.id || product._id, name: product.short || product.name, price: product.price, type: product.type, img: product.img });
+  }).catch(error => showToast(error.message || 'Could not add this product to your wishlist.', 'error'));
 }
 
 function msProductCard(p) {
@@ -464,12 +516,24 @@ function msProductCard(p) {
     ? `<p class="card-moq"><i class="fas fa-box"></i>MOQ: ${Number(p.moq) || 1} Pieces</p>`
     : `<p class="card-location"><i class="fas fa-map-marker-alt"></i>${escHtml(p.location || p.seller?.city || '')}</p>`;
   const price = b2b ? `${msPrice(p)}<small>/${p.unit}</small>` : msPrice(p);
-  const inquiryUrl = `${getPageBase()}contact.html?product=${encodeURIComponent(p.id)}`;
+  const sellerId = p.seller && (p.seller.id || p.seller._id);
+  const query = new URLSearchParams({
+    recipientId: sellerId || '',
+    recipientName: p.seller && (p.seller.companyName || p.seller.name) || 'Seller',
+    productName: p.name
+  });
+  if (!sellerId) query.delete('recipientId');
+  const inquiryUrl = sellerId
+    ? `${getPageBase()}messages.html?${query.toString()}`
+    : `${getPageBase()}product-detail.html?id=${encodeURIComponent(p.id)}&type=${encodeURIComponent(p.type || '')}`;
+  const storeUrl = sellerId
+    ? `<a href="${getPageBase()}store.html?id=${encodeURIComponent(sellerId)}" class="card-seller-link" onclick="event.stopPropagation()">${escHtml(p.seller.companyName || p.seller.name || 'View store')}</a>`
+    : '';
   const footer = b2b
     ? `<a href="${inquiryUrl}" class="card-btn" onclick="event.stopPropagation()">Inquire Now</a>
        <button class="card-btn solid" onclick="event.stopPropagation();msCart('${p.id}')">Buy Now</button>`
-    : `<a href="${inquiryUrl}" class="card-btn" onclick="event.stopPropagation()">Contact Seller</a>
-       <a href="${inquiryUrl}" class="card-btn solid" onclick="event.stopPropagation()">View Contact Options</a>`;
+    : `<a href="${inquiryUrl}" class="card-btn" onclick="event.stopPropagation()">Message Seller</a>
+       <a href="${inquiryUrl}" class="card-btn solid" onclick="event.stopPropagation()">Contact Seller</a>`;
   return `
   <div class="product-card zone-${p.type}" onclick="goToDetail('${p.id}','${p.type}')">
     <div class="card-img">
@@ -484,6 +548,7 @@ function msProductCard(p) {
       <p class="card-name">${escHtml(p.name)}</p>
       <p class="card-price">${price}</p>
       ${meta}
+      ${storeUrl}
     </div>
     <div class="card-footer">${footer}</div>
   </div>`;
@@ -506,11 +571,14 @@ function msRenderCatalog(opts) {
   catEl.value = getUrlParam('cat');
   if (typeEl) typeEl.value = getUrlParam('type');
 
+  let remoteProducts = [];
+  let requestNumber = 0;
+  let debounceTimer;
   function render() {
     const q = qEl.value.trim().toLowerCase();
     const cat = catEl.value;
     const type = opts.type || (typeEl ? typeEl.value : '');
-    let list = MS_PRODUCTS.filter(p =>
+    let list = [...remoteProducts, ...MS_PRODUCTS].filter(p =>
       (!type || p.type === type) &&
       (!cat || p.cat === cat) &&
       (!q || (p.name + ' ' + (p.description || '') + ' ' + getCategoryName(p.cat) + ' ' + (p.location || '')).toLowerCase().includes(q)));
@@ -527,13 +595,66 @@ function msRenderCatalog(opts) {
         <a href="${getPageBase()}categories.html" class="btn-primary">Browse categories</a>
       </div>`;
   }
+  async function loadRemoteProducts() {
+    if (typeof apiGetProducts !== 'function') return;
+    const requestId = ++requestNumber;
+    const filters = { limit: '100' };
+    const type = opts.type || (typeEl ? typeEl.value : '');
+    if (type) filters.type = type;
+    if (catEl.value) filters.cat = catEl.value;
+    if (qEl.value.trim()) filters.q = qEl.value.trim();
+    countEl.textContent = 'Loading store listings...';
+    try {
+      const data = await apiGetProducts(filters);
+      if (requestId !== requestNumber) return;
+      remoteProducts = (data.products || []).map(product => ({
+        ...product,
+        id: product.id || product._id,
+        short: product.short || product.name,
+        icon: (MS_CATEGORIES.find(category => category.id === product.cat) || {}).icon || 'fa-box',
+        remote: true
+      }));
+      render();
+    } catch (error) {
+      if (requestId !== requestNumber) return;
+      console.error('Unable to load seller listings:', error);
+      countEl.textContent = 'Store listings could not be loaded. Showing featured listings.';
+      remoteProducts = [];
+      render();
+    }
+  }
   [qEl, catEl].forEach(el => {
     if (el) el.addEventListener('input', function () {
-      render();
+      window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(loadRemoteProducts, 250);
     });
   });
-  [sortEl, typeEl].forEach(el => { if (el) el.addEventListener('change', render); });
+  [sortEl, typeEl].forEach(el => { if (el) el.addEventListener('change', function () { render(); loadRemoteProducts(); }); });
   render();
+  loadRemoteProducts();
+}
+
+async function msLoadHomeProducts() {
+  if (typeof apiGetProducts !== 'function') return;
+  if (!document.getElementById('b2b-products') && !document.getElementById('c2c-products')) return;
+  try {
+    const data = await apiGetProducts({ limit: '100' });
+    const products = (data.products || []).map(product => ({
+      ...product,
+      id: product.id || product._id,
+      short: product.short || product.name,
+      icon: (MS_CATEGORIES.find(category => category.id === product.cat) || {}).icon || 'fa-box',
+      remote: true
+    }));
+    const wholesaleGrid = document.getElementById('b2b-products');
+    const localGrid = document.getElementById('c2c-products');
+    const wholesale = products.filter(product => product.type === 'b2b').slice(0, 4);
+    const local = products.filter(product => product.type === 'c2c').slice(0, 4);
+    if (wholesaleGrid && wholesale.length) wholesaleGrid.innerHTML = wholesale.map(msProductCard).join('');
+    if (localGrid && local.length) localGrid.innerHTML = local.map(msProductCard).join('');
+  } catch (error) {
+    console.error('Unable to load seller listings on the homepage:', error);
+  }
 }
 
 /* Lead forms: collects the fields and lets the visitor send them to the
