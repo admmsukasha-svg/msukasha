@@ -96,7 +96,7 @@ function getFooterHtml(pageBase, rootBase) {
         <a href="https://www.facebook.com/profile.php?id=61554607264842" class="social-link" target="_blank" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
         <a href="https://www.instagram.com/msukasha.co/" class="social-link" target="_blank" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
         <a href="https://www.linkedin.com/in/msukasha-com-63a18a3a3" class="social-link" target="_blank" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-        <a href="tel:+923313730953" class="social-link" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+        <a href="https://wa.me/15559305251" class="social-link" target="_blank" rel="noopener" aria-label="WhatsApp Customer Service"><i class="fab fa-whatsapp"></i></a>
       </div>
     </div>
     <div class="footer-col">
@@ -420,7 +420,7 @@ function getUrlParam(key) {
    Catalog below = the listings shown on the homepage.
    Replace / extend it (or load from the API) as listings grow.
    ============================================================ */
-const MS_CONTACT = { email: 'info@msukasha.com', whatsapp: '923313730953' };
+const MS_CONTACT = { email: 'info@msukasha.com', whatsapp: '15559305251' };
 
 const MS_CATEGORIES = [
   { id: 'electronics', name: 'Electronics', icon: 'fa-mobile-alt' },
