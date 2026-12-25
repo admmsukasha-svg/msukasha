@@ -263,11 +263,7 @@ function apiLogout() {
   localStorage.removeItem("msukasha_user");
   localStorage.removeItem("msukasha_cart");
   localStorage.removeItem("msukasha_wishlist");
-  showToast("Logged out successfully.", "info");
-  const isSeller = window.location.hostname.includes("sellermsukasha");
-  setTimeout(() => {
-    window.location.href = isSeller ? "seller-login.html" : "index.html";
-  }, 800);
+  window.location.href = `${getRootBase()}Pages/logout.html`;
 }
 
 async function apiGetMe() {

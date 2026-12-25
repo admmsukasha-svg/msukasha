@@ -244,8 +244,10 @@ function setUser(user) {
 }
 function logout() {
   localStorage.removeItem('msukasha_user');
-  showToast('Logged out successfully.', 'info');
-  setTimeout(() => window.location.href = `${getRootBase()}index.html`, 1000);
+  localStorage.removeItem('ms_token');
+  localStorage.removeItem('msukasha_cart');
+  localStorage.removeItem('msukasha_wishlist');
+  window.location.href = `${getRootBase()}Pages/logout.html`;
 }
 function updateAuthButton() {
   const user = getUser();
