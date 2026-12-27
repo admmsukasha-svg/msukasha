@@ -262,6 +262,19 @@ function updateAuthButton() {
     btn.href = `${base}login.html`;
     label.textContent = 'Sign In';
   }
+  const actions = btn.closest('.header-actions');
+  let adminLink = document.getElementById('admin-products-link');
+  const isOwnerAdmin = !!(user && user.role === 'admin' && String(user.email || '').toLowerCase() === 'majid@msukasha.com');
+  if (isOwnerAdmin && actions && !adminLink) {
+    adminLink = document.createElement('a');
+    adminLink.id = 'admin-products-link';
+    adminLink.className = 'hdr-btn';
+    adminLink.href = `${base}admin-products.html`;
+    adminLink.innerHTML = '<i class="fas fa-shield-alt"></i><span>Admin Products</span>';
+    actions.insertBefore(adminLink, btn);
+  } else if (!isOwnerAdmin && adminLink) {
+    adminLink.remove();
+  }
 }
 
 /* ============================================================
