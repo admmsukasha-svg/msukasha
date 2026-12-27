@@ -17,7 +17,7 @@
     <div class="container">
       <div class="breadcrumb"><a href="../index.html">Home</a><i class="fas fa-chevron-right"></i><span>Post a Free Ad</span></div>
       <h1>Post a Free Local Ad</h1>
-      <p>List your used item and reach buyers in your own city — 100% free.</p>
+      <p>Submit your C2C product for review. Approved listings appear in the MSUKASHA marketplace.</p>
       
     </div>
   </section>
@@ -26,7 +26,7 @@
     <div class="two-col">
       <div class="card form-card">
         <h2 style="margin:0 0 18px;font-size:19px;">Ad Details</h2>
-        <form id="c2c-form" onsubmit="msHandleLeadForm(event, 'New free ad submission', 'c2c-result')">
+        <form id="c2c-form" onsubmit="msSubmitC2CProduct(event)">
           <div class="form-grid">
             <div class="form-group full"><label data-label="Item title">Item title *</label><input name="title" placeholder="e.g. Honda CD 70 — 2023 Model" required></div>
             <div class="form-group"><label data-label="Category">Category *</label>
@@ -35,20 +35,20 @@
             <div class="form-group"><label data-label="Asking price (PKR)">Asking price (PKR) *</label><input type="number" name="price" placeholder="e.g. 45000" required></div>
             <div class="form-group"><label data-label="City / area">City / area *</label><input name="location" placeholder="e.g. DHA, Karachi" required></div>
             <div class="form-group"><label data-label="Condition">Condition</label>
-              <select name="condition"><option>Used — Good</option><option>Used — Fair</option><option>New</option></select>
+              <select name="condition"><option value="used_good">Used — Good</option><option value="used_fair">Used — Fair</option><option value="new">New</option></select>
             </div>
+            <div class="form-group full"><label data-label="Product image URL">Product image URL (optional)</label><input type="url" name="img" placeholder="https://example.com/product-photo.jpg"></div>
             <div class="form-group full"><label data-label="Description">Description *</label><textarea name="description" rows="4" placeholder="Describe your item..." required></textarea></div>
-            <div class="form-group full"><label data-label="Contact name">Your name *</label><input name="name" required></div>
-            <div class="form-group"><label data-label="Phone / WhatsApp">Phone / WhatsApp *</label><input type="tel" name="phone" required></div>
-            <div class="form-group"><label data-label="Email">Email</label><input type="email" name="email"></div>
+            <div class="form-group full"><p style="font-size:13px;color:#667085;">Your account details will be used to identify your listing. Keep your profile phone and email up to date.</p></div>
           </div>
-          <button type="submit" class="btn-teal" style="margin-top:18px;"><i class="fas fa-plus-circle"></i> Post Ad — It's Free</button>
+          <button type="submit" class="btn-teal" style="margin-top:18px;"><i class="fas fa-plus-circle"></i> Submit Product for Approval</button>
+          <p style="font-size:13px;color:#667085;margin-top:10px;">You must sign in first. Your product stays private until admin approval.</p>
         </form>
         <div class="lead-result" id="c2c-result"></div>
       </div>
       <div class="info-card card">
         <h3><i class="fas fa-lightbulb" style="color:var(--teal);margin-right:8px;"></i>Tips for a faster sale</h3>
-        <div class="info-row"><i class="fas fa-camera"></i><div><span>Photos</span><strong>Add clear, well-lit photos</strong></div></div>
+        <div class="info-row"><i class="fas fa-camera"></i><div><span>Photos</span><strong>Add a public image URL above</strong></div></div>
         <div class="info-row"><i class="fas fa-tag"></i><div><span>Pricing</span><strong>Price it fairly for a quick sale</strong></div></div>
         <div class="info-row"><i class="fas fa-comment"></i><div><span>Response</span><strong>Reply to buyers quickly</strong></div></div>
       </div>
@@ -61,5 +61,29 @@
 
 <script src="../main.js"></script>
 <script src="../api.js"></script>
+<script>
+async function msSubmitC2CProduct(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const result = document.getElementById("c2c-result");
+  const user = typeof getUser === "function" ? getUser() : null;
+  if (!user || !getToken()) {
+    result.textContent = "Please sign in to submit a C2C product."; result.classList.add("show");
+    setTimeout(() => { window.location.href = "login.html?next=" + encodeURIComponent("post-free-ad.html"); }, 900);
+    return;
+  }
+  const data = Object.fromEntries(new FormData(form).entries());
+  const payload = { type: "c2c", name: data.title, short: data.title, description: data.description, price: Number(data.price), cat: data.category, location: data.location, condition: data.condition, img: data.img || "", status: "active" };
+  const button = form.querySelector("button[type=submit]"); button.disabled = true; button.textContent = "Submitting…";
+  try {
+    const response = await apiAddProduct(payload);
+    const product = response.product || {};
+    result.innerHTML = `<h3><i class="fas fa-check-circle"></i> Product submitted successfully</h3><p>Your C2C listing is pending admin approval. Application ID: <strong>${String(product.id || product._id || "Submitted")}</strong></p><p>You can track it from your account dashboard.</p>`;
+    result.classList.add("show"); form.reset();
+  } catch (error) {
+    result.textContent = error.message || "Unable to submit your product. Please try again."; result.classList.add("show");
+  } finally { button.disabled = false; button.innerHTML = `<i class="fas fa-plus-circle"></i> Submit Product for Approval`; }
+}
+</script>
 </body>
 </html>
