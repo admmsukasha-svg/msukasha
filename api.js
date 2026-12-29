@@ -297,6 +297,13 @@ async function apiUpdateProfile(profileData) {
   return { user: updated };
 }
 
+async function apiUpdatePassword(currentPassword, newPassword) {
+  return await apiFetch('/api/password', {
+    method: 'PUT', headers: authHeaders(),
+    body: JSON.stringify({ currentPassword, newPassword })
+  });
+}
+
 /* ============================================================
    CART — per user, synced to MongoDB
    ============================================================ */
