@@ -626,6 +626,16 @@ async function apiCreateBusinessAd(adData) {
   });
 }
 
+/** Upload the banner photo for a newly-created business advertisement. */
+async function apiUploadBusinessAdImage(adId, imageFile) {
+  if (!getToken()) throw new Error('Please log in before uploading an advertisement image.');
+  return await apiFetch('/api/business-ads/' + encodeURIComponent(adId) + '/image', {
+    method: 'PUT',
+    headers: { ...authHeaders(), 'Content-Type': imageFile.type },
+    body: imageFile
+  });
+}
+
 /**
  * Get business advertisements.
  * Example filters: { status: "approved" }, { package: "premium" }
