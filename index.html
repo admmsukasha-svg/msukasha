@@ -337,6 +337,7 @@
     if (!window.AdSlider) return;
     AdSlider.mount('#ad-slider', {
       api: window.MSUKASHA_API_ORIGIN || '',
+      path: '/api/business-ads/active',
       onAds: function (ads) {
         var section = document.getElementById('advertisement-section');
         if (section) section.style.display = ads.length ? '' : 'none';
