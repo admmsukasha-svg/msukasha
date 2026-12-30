@@ -6,7 +6,7 @@
  *   <script src="ad-slider.js"></script>
  *   <script>AdSlider.mount('#ad-slider', { api: 'https://YOUR-API-DOMAIN' });</script>
  *
- * It loads GET {api}/api/ads/approved and plays the ads. With no approved ads, or if the
+ * It loads GET {api}/api/business-ads/active and plays the ads. With no approved ads, or if the
  * request fails, the container stays hidden so the page layout is not affected.
  */
 (function (global) {
@@ -180,7 +180,7 @@
     var host = typeof target === 'string' ? document.querySelector(target) : target;
     if (!host) return null;
     opts = opts || {};
-    var url = String(opts.api || '').replace(/\/$/, '') + (opts.path || '/api/ads/approved');
+    var url = String(opts.api || '').replace(/\/$/, '') + (opts.path || '/api/business-ads/active');
     var slider = null;
 
     async function load() {
@@ -194,6 +194,12 @@
           data = await res.json();
         }
         var ads = Array.isArray(data) ? data : (Array.isArray(data.ads) ? data.ads : []);
+        ads = ads.map(function (ad) {
+          if (ad && typeof ad.imageUrl === 'string' && /^\/api\//i.test(ad.imageUrl) && opts.api) {
+            ad.imageUrl = String(opts.api).replace(/\/$/, '') + ad.imageUrl;
+          }
+          return ad;
+        });
         if (!ads.length) {
           host.hidden = true;
           if (opts.onAds) opts.onAds([]);
