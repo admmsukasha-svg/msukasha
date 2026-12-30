@@ -214,7 +214,8 @@
               <select id="package" name="package" required
                       style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:#fff;">
                 <option value="">Select a package</option>
-                <option value="trial">Free Trial (Rs. 0)</option>\n                <option value="starter">Starter</option>
+                <option value="trial">Free Trial (Rs. 0)</option>
+                <option value="starter">Starter</option>
                 <option value="business">Business</option>
                 <option value="premium">Premium</option>
               </select>
@@ -257,8 +258,11 @@
                    placeholder="https://..."
                    style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;">
             <small style="display:block;color:var(--muted);margin-top:6px;">
-              Image upload to secure storage will be connected in the next step.
+              Or upload a JPEG, PNG or WebP image (maximum 2 MB). Uploaded image will be used in the homepage advertising slider after admin approval.
             </small>
+            <label for="adImageFile" style="display:block;font-weight:700;margin:14px 0 7px;color:var(--dark);">Or Upload Advertisement Photo</label>
+            <input id="adImageFile" name="adImageFile" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:#fff;">
+            <img id="ad-image-preview" alt="Advertisement image preview" hidden style="display:none;max-width:220px;max-height:140px;object-fit:contain;margin-top:10px;border-radius:8px;">
           </div>
 
           <div style="margin-top:22px;padding:15px;background:var(--orange-light);border-radius:8px;color:var(--text);font-size:13px;line-height:1.6;">
@@ -292,6 +296,15 @@
       const form = document.getElementById("business-ad-form");
       const message = document.getElementById("ad-form-message");
       const button = document.getElementById("submit-ad-btn");
+      const imageInput = document.getElementById("adImageFile");
+      const imagePreview = document.getElementById("ad-image-preview");
+      imageInput?.addEventListener("change", function () {
+        const file = imageInput.files && imageInput.files[0];
+        if (!file) { imagePreview.hidden = true; imagePreview.style.display = "none"; imagePreview.removeAttribute("src"); return; }
+        imagePreview.src = URL.createObjectURL(file);
+        imagePreview.hidden = false;
+        imagePreview.style.display = "block";
+      });
 
       if (!form) return;
 
@@ -315,6 +328,17 @@
         };
 
         if (user?.uid) payload.userId = user.uid;
+        const imageFile = document.getElementById("adImageFile").files[0];
+        if (imageFile && !["image/jpeg", "image/png", "image/webp"].includes(imageFile.type)) {
+          message.textContent = "Choose a JPEG, PNG, or WebP image.";
+          message.style.color = "#c62828";
+          return;
+        }
+        if (imageFile && imageFile.size > 2 * 1024 * 1024) {
+          message.textContent = "Advertisement photos must be 2 MB or smaller.";
+          message.style.color = "#c62828";
+          return;
+        }
 
         button.disabled = true;
         button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
@@ -327,11 +351,16 @@
           }
 
           const result = await apiCreateBusinessAd(payload);
+          const createdAdId = (result && (result.adId || result._id || result.id || (result.ad && (result.ad._id || result.ad.id)))) || "";
+          if (imageFile) {
+            if (!createdAdId || typeof apiUploadBusinessAdImage !== "function") throw new Error("Advertisement was submitted, but image upload is unavailable. Please contact support with your advertisement ID: " + (createdAdId || "not available"));
+            await apiUploadBusinessAdImage(createdAdId, imageFile);
+          }
 
           // Continue to the payment page with this advertisement's order details
           const pkg = payload.package ? payload.package.charAt(0).toUpperCase() + payload.package.slice(1) : "";
           sessionStorage.setItem("msukasha_pending_ad_payment", JSON.stringify({
-            adId: (result && (result.adId || result._id || result.id || (result.ad && (result.ad._id || result.ad.id)))) || "",
+            adId: createdAdId,
             title: payload.title,
             packageName: (result && result.packageName) || pkg,
             package: payload.package,
