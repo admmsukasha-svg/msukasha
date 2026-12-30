@@ -123,6 +123,13 @@
       </div>
       <div id="seller-order-list" class="store-product-grid"></div>
     </section>
+    <section class="card" id="advertising-trial-panel" style="margin-top:24px;padding:24px;">
+      <div class="section-header" style="margin-bottom:12px;">
+        <div><h2 class="section-title">Free Trial Package</h2><p class="section-sub">Your advertising trial usage and expiry details.</p></div>
+        <a href="./advertise.html" class="btn-primary">Upgrade to Paid Package</a>
+      </div>
+      <div id="advertising-trial-details" style="line-height:1.9;color:var(--text);">Loading trial status...</div>
+    </section>
     <section class="card" style="margin-top:24px;padding:24px;">
       <div class="section-header" style="margin-bottom:16px;">
         <div><h2 class="section-title">Ad performance</h2><p class="section-sub">Lifetime results for your business advertising campaigns.</p></div>
@@ -450,6 +457,23 @@ document.addEventListener('DOMContentLoaded', async function () {
   });
 
   status.textContent = 'Loading your store...';
+  if (typeof apiGetAdvertisingTrial === 'function' && typeof getToken === 'function' && getToken()) {
+    apiGetAdvertisingTrial().then(({trial}) => {
+      const panel = document.getElementById('advertising-trial-details');
+      const date = value => value ? new Date(value).toLocaleString() : '—';
+      panel.innerHTML = `<strong>Status:</strong> ${escapeHtml(trial.status.replaceAll('_',' '))}<br>
+        <strong>Activation date:</strong> ${date(trial.activatedAt)}<br>
+        <strong>Expiry date:</strong> ${date(trial.expiresAt)}<br>
+        <strong>Total allowed ads:</strong> 3<br>
+        <strong>Used ads:</strong> ${trial.usedAds}<br>
+        <strong>Remaining ads:</strong> ${trial.remainingAds}`;
+    }).catch(error => {
+      document.getElementById('advertising-trial-details').textContent = error.message || 'Trial status unavailable.';
+    });
+  } else {
+    document.getElementById('advertising-trial-details').textContent = 'Sign in to view or activate your Free Trial.';
+  }
+
   document.getElementById('store-profile-status').textContent = '';
   const results = await Promise.allSettled([
     apiGetMyProducts(),
