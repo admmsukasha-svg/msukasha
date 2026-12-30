@@ -551,6 +551,12 @@
         <button class="admin-btn" id="downloadAdDocsBtn">
           <i class="fas fa-file-download"></i> Download Complete Record
         </button>
+        <button class="admin-btn success" id="modalVerifyPaymentBtn" style="display:none">
+          <i class="fas fa-money-bill-check"></i> Verify Payment
+        </button>
+        <button class="admin-btn danger" id="modalRejectPaymentBtn" style="display:none">
+          <i class="fas fa-ban"></i> Reject Payment
+        </button>
         <button class="admin-btn success" id="modalApproveBtn">
           <i class="fas fa-check"></i> Approve
         </button>
@@ -849,6 +855,26 @@
           <small>Target URL</small>
           <strong>${escapeHtml(ad.targetUrl || ad.website || '-')}</strong>
         </div>
+        <div class="detail-item">
+          <small>Payment Status</small>
+          <strong>${escapeHtml(ad.paymentStatus || 'unpaid')}</strong>
+        </div>
+        <div class="detail-item">
+          <small>Payment Method</small>
+          <strong>${escapeHtml((ad.payment && ad.payment.method) || '-')}</strong>
+        </div>
+        <div class="detail-item">
+          <small>Transaction / Reference ID</small>
+          <strong>${escapeHtml((ad.payment && ad.payment.transactionId) || '-')}</strong>
+        </div>
+        <div class="detail-item">
+          <small>Payer</small>
+          <strong>${escapeHtml((ad.payment && ad.payment.payerName) || '-')} · ${escapeHtml((ad.payment && ad.payment.payerEmail) || '-')}</strong>
+        </div>
+        <div class="detail-item full">
+          <small>Payment Note</small>
+          <strong>${escapeHtml((ad.payment && ad.payment.note) || '-')}</strong>
+        </div>
       `;
 
       const approveBtn = document.getElementById('modalApproveBtn');
@@ -859,6 +885,14 @@
 
       approveBtn.onclick = () => approveAd(id);
       rejectBtn.onclick = () => rejectAd(id);
+
+      const verifyPaymentBtn = document.getElementById('modalVerifyPaymentBtn');
+      const rejectPaymentBtn = document.getElementById('modalRejectPaymentBtn');
+      const paymentPending = ad.paymentStatus === 'pending_verification';
+      verifyPaymentBtn.style.display = paymentPending ? 'inline-block' : 'none';
+      rejectPaymentBtn.style.display = paymentPending ? 'inline-block' : 'none';
+      verifyPaymentBtn.onclick = () => updateAdPayment(id, 'paid');
+      rejectPaymentBtn.onclick = () => updateAdPayment(id, 'rejected');
 
       const docsBtn = document.getElementById('downloadAdDocsBtn');
       docsBtn.onclick = () => downloadAdDocumentation(id);
@@ -894,6 +928,20 @@
     function closeAdModal() {
       document.getElementById('adModal').classList.remove('show');
       selectedAd = null;
+    }
+
+    async function updateAdPayment(id, status) {
+      const note = status === 'rejected' ? (prompt('Enter the payment rejection reason:') || '') : 'Payment verified by MSUKASHA admin.';
+      if (status === 'rejected' && !note.trim()) return;
+      if (!confirm(status === 'paid' ? 'Confirm that this payment has been received?' : 'Reject this payment submission?')) return;
+      try {
+        await apiAdminUpdateBusinessAdPayment(id, status, note);
+        showToast(status === 'paid' ? 'Payment verified. You can now approve the advertisement.' : 'Payment rejected.', 'success');
+        closeAdModal();
+        await loadAds();
+      } catch (error) {
+        showToast(error.message || 'Unable to update payment status.', 'error');
+      }
     }
 
     async function approveAd(id) {
