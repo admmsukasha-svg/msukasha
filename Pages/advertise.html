@@ -109,6 +109,18 @@
 
       <div class="product-grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr));">
 
+        <div class="card" style="padding:28px;border-top:4px solid #16803a;">
+          <h3 style="margin:0 0 8px;color:var(--dark);">Free Trial</h3>
+          <p style="font-size:24px;font-weight:800;margin:8px 0;color:var(--dark);">Rs. 0</p>
+          <p style="color:var(--muted);font-size:14px;line-height:1.6;">Try business advertising before upgrading to a paid package.</p>
+          <ul style="padding-left:20px;color:var(--text);line-height:1.9;font-size:14px;">
+            <li>7 days from activation</li><li>Maximum 3 advertisements</li>
+            <li>No auto renewal</li><li>Automatically expires</li>
+          </ul>
+          <button type="button" id="activate-trial-btn" class="btn-primary">Activate Free Trial</button>
+          <p id="trial-activation-message" role="status" style="font-size:13px;margin-top:10px;"></p>
+        </div>
+
         <div class="card" style="padding:28px;border-top:4px solid var(--orange);">
           <h3 style="margin:0 0 8px;color:var(--dark);">Starter</h3>
           <p style="color:var(--muted);font-size:14px;line-height:1.6;">
@@ -202,7 +214,7 @@
               <select id="package" name="package" required
                       style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:#fff;">
                 <option value="">Select a package</option>
-                <option value="starter">Starter</option>
+                <option value="trial">Free Trial (Rs. 0)</option>\n                <option value="starter">Starter</option>
                 <option value="business">Business</option>
                 <option value="premium">Premium</option>
               </select>
@@ -329,13 +341,19 @@
             contactName: payload.advertiserName
           }));
 
-          message.textContent = "Your advertisement has been submitted. Redirecting to payment...";
+          message.textContent = payload.package === "trial"
+            ? "Your trial advertisement has been submitted for review."
+            : "Your advertisement has been submitted. Redirecting to payment...";
           message.style.color = "#16803a";
 
           form.reset();
-          window.location.href = getToken()
-            ? "./payment.html"
-            : "./login.html?next=payment.html";
+          if (payload.package === "trial") {
+            window.location.reload();
+          } else {
+            window.location.href = getToken()
+              ? "./payment.html"
+              : "./login.html?next=payment.html";
+          }
 
         } catch (error) {
           console.error("Advertisement submission:", error);
@@ -350,6 +368,35 @@
             '<i class="fas fa-paper-plane"></i> Continue With Advertisement';
         }
       });
+
+      const activateButton = document.getElementById("activate-trial-btn");
+      activateButton?.addEventListener("click", async function () {
+        const status = document.getElementById("trial-activation-message");
+        if (typeof getToken !== "function" || !getToken()) {
+          window.location.href = "./login.html?next=advertise.html";
+          return;
+        }
+        activateButton.disabled = true;
+        status.textContent = "Activating...";
+        try {
+          const result = await apiActivateAdvertisingTrial();
+          status.textContent = result.message || "Free Trial activated. You can now submit up to 3 advertisements.";
+          document.getElementById("package").value = "trial";
+        } catch (error) {
+          status.textContent = error.message || "Unable to activate the trial.";
+          activateButton.disabled = false;
+        }
+      });
+      if (typeof getToken === "function" && getToken() && typeof apiGetAdvertisingTrial === "function") {
+        apiGetAdvertisingTrial().then(({trial}) => {
+          if (!trial.eligible) {
+            activateButton.disabled = true;
+            activateButton.textContent = trial.status === "expired" ? "Trial Expired" : "Trial Already Claimed";
+            document.getElementById("trial-activation-message").textContent =
+              `Used ${trial.usedAds} of 3 ads. Remaining: ${trial.remainingAds}.`;
+          }
+        }).catch(() => {});
+      }
     });
   </script>
 
