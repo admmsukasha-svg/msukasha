@@ -200,7 +200,7 @@
           </div>
           <div class="order-row">
             <span class="order-label">Start Date</span>
-            <span class="order-value" id="adStartDate">—</span>
+            <span class="order-value" id="adStartDate">After admin approval</span>
           </div>
           <div class="order-row total-row">
             <span class="order-label"><strong>Total Amount</strong></span>
@@ -215,25 +215,25 @@
         <section class="payment-card">
           <h2>Payment Method</h2>
 
-          <div class="payment-method selected" data-method="manual">
+          <div class="payment-method selected" data-method="bank_transfer">
             <label>
-              <input type="radio" name="paymentMethod" value="manual" checked>
-              <span>
-                <span class="method-title">Manual Payment / Bank Transfer</span>
-                <span class="method-note">Submit payment details for verification by MSUKASHA.</span>
-              </span>
+              <input type="radio" name="paymentMethod" value="bank_transfer" checked>
+              <span><span class="method-title">Bank Transfer</span><span class="method-note">Transfer to MSUKASHA's bank account and submit the reference ID.</span></span>
             </label>
           </div>
-
-          <div class="payment-method" data-method="online">
+          <div class="payment-method" data-method="jazzcash">
             <label>
-              <input type="radio" name="paymentMethod" value="online">
-              <span>
-                <span class="method-title">Online Payment</span>
-                <span class="method-note">Available when a supported payment gateway is connected.</span>
-              </span>
+              <input type="radio" name="paymentMethod" value="jazzcash">
+              <span><span class="method-title">JazzCash</span><span class="method-note">Send the package amount to the configured MSUKASHA JazzCash account.</span></span>
             </label>
           </div>
+          <div class="payment-method" data-method="easypaisa">
+            <label>
+              <input type="radio" name="paymentMethod" value="easypaisa">
+              <span><span class="method-title">Easypaisa</span><span class="method-note">Send the package amount to the configured MSUKASHA Easypaisa account.</span></span>
+            </label>
+          </div>
+          <div class="notice" id="paymentInstructions" aria-live="polite">Loading MSUKASHA payment account details…</div>
 
           <form id="paymentForm">
             <div class="payment-fields">
@@ -249,7 +249,7 @@
 
               <div class="form-group">
                 <label for="transactionId">Transaction / Reference ID</label>
-                <input type="text" id="transactionId" name="transactionId" placeholder="Enter transaction reference">
+                <input type="text" id="transactionId" name="transactionId" placeholder="Enter transaction reference" required>
               </div>
 
               <div class="form-group">
@@ -257,7 +257,7 @@
                 <textarea id="paymentNote" name="paymentNote" rows="3" placeholder="Optional payment information"></textarea>
               </div>
 
-              <button type="submit" class="btn-pay" id="payButton">
+              <button type="submit" class="btn-pay" id="payButton" disabled>
                 <i class="fas fa-lock"></i> Submit Payment for Verification
               </button>
 
@@ -310,7 +310,7 @@
     $("adTitle").textContent = escapeText(data.title || data.adTitle || "Business Advertisement");
     $("adPackage").textContent = escapeText(data.packageName || data.package || "—");
     $("adDuration").textContent = data.duration ? escapeText(data.duration + " days") : "—";
-    $("adStartDate").textContent = escapeText(data.startDate || "—");
+    $("adStartDate").textContent = escapeText(data.startDate || "After admin approval");
     $("adAmount").textContent = formatPKR(data.amount || data.price || 0);
 
     if (data.email) $("payerEmail").value = data.email;
@@ -318,22 +318,46 @@
     else if (data.name) $("payerName").value = data.name;
   }
 
+  let paymentMethods = {};
+  function renderPaymentInstructions() {
+    const method = document.querySelector("input[name=paymentMethod]:checked")?.value || "bank_transfer";
+    const info = paymentMethods[method] || {};
+    const lines = [];
+    if (info.accountTitle) lines.push("Account title: " + info.accountTitle);
+    if (info.bankName) lines.push("Bank: " + info.bankName);
+    if (info.accountNumber) lines.push((method === "bank_transfer" ? "Account number: " : "Account / mobile number: ") + info.accountNumber);
+    if (info.iban) lines.push("IBAN: " + info.iban);
+    const ready = !!info.configured;
+    $("payButton").disabled = !ready;
+    $("paymentInstructions").textContent = ready
+      ? "Send exactly the order amount to the following " + info.label + " account, then enter your transaction/reference ID below. " + lines.join(" | ")
+      : "MSUKASHA has not configured the receiving details for this method yet. Please contact support before sending money. Do not transfer funds to an unverified account.";
+  }
+
   document.querySelectorAll(".payment-method").forEach(function (box) {
     box.addEventListener("click", function () {
       const radio = box.querySelector("input[type=radio]");
       if (radio) radio.checked = true;
-
-      document.querySelectorAll(".payment-method").forEach(function (item) {
-        item.classList.remove("selected");
-      });
+      document.querySelectorAll(".payment-method").forEach(function (item) { item.classList.remove("selected"); });
       box.classList.add("selected");
+      renderPaymentInstructions();
     });
   });
+
+  if (typeof apiFetch === "function") {
+    apiFetch("/api/business-ads/payment-methods").then(function (result) {
+      paymentMethods = result.methods || {};
+      renderPaymentInstructions();
+    }).catch(function () {
+      $("payButton").disabled = true;
+      $("paymentInstructions").textContent = "Payment account details could not be loaded. Please contact MSUKASHA support before transferring money.";
+    });
+  }
 
   $("paymentForm").addEventListener("submit", async function (event) {
     event.preventDefault();
 
-    const method = document.querySelector("input[name=paymentMethod]:checked")?.value || "manual";
+    const method = document.querySelector("input[name=paymentMethod]:checked")?.value || "bank_transfer";
     const button = $("payButton");
 
     if (!data) {
@@ -353,39 +377,19 @@
       submittedAt: new Date().toISOString()
     };
 
-    /*
-      This page intentionally does not pretend to process a real online payment.
-      It prepares the payment data for the MSUKASHA Vercel backend.
-
-      When the backend payment endpoint is available, connect it here.
-      Example expected flow:
-        1. Create payment/order on backend.
-        2. Receive gateway/instructions.
-        3. Confirm payment.
-        4. Update business advertisement paymentStatus.
-        5. Keep ad pending until admin approval.
-    */
+    // Bank transfer, JazzCash and Easypaisa are manual payment rails.
+    // The backend records the submitted reference for administrator verification;
+    // this page never claims that money was received automatically.
 
     try {
-      if (typeof apiFetch === "function" && data.adId && typeof getToken === "function" && getToken()) {
-        await apiFetch("/api/business-ads/" + encodeURIComponent(data.adId) + "/payment", {
-          method: "POST",
-          headers: authHeaders(),
-          body: JSON.stringify(paymentInfo)
-        });
-      } else {
-        /*
-          Frontend fallback only.
-          No payment is claimed as completed. The data is retained locally
-          until the real backend payment endpoint is connected.
-        */
-        const pendingPayment = {
-          ...data,
-          ...paymentInfo,
-          paymentStatus: "pending_verification"
-        };
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(pendingPayment));
+      if (typeof apiFetch !== "function" || !data.adId || typeof getToken !== "function" || !getToken()) {
+        throw new Error("Please sign in again to submit your advertising payment.");
       }
+      await apiFetch("/api/business-ads/" + encodeURIComponent(data.adId) + "/payment", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify(paymentInfo)
+      });
 
       $("paymentContent").style.display = "none";
       $("successBox").style.display = "block";
@@ -393,8 +397,8 @@
     } catch (error) {
       console.error("Payment submission error:", error);
       alert(error.message || "Payment submission could not be completed. Please try again.");
-      button.disabled = false;
       button.innerHTML = '<i class="fas fa-lock"></i> Submit Payment for Verification';
+      renderPaymentInstructions();
     }
   });
 
