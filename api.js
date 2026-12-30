@@ -743,6 +743,15 @@ async function apiAdminApproveBusinessAd(id, approvalData = {}) {
   );
 }
 
+/** Admin: verify or reject a manually submitted advertising payment. */
+async function apiAdminUpdateBusinessAdPayment(id, status, note = "") {
+  if (!["paid", "rejected"].includes(status)) throw new Error("Invalid payment verification status.");
+  return await apiFetch(
+    "/api/admin/business-ads/" + encodeURIComponent(id) + "/payment",
+    { method: "PATCH", headers: authHeaders(), body: JSON.stringify({ status, note }) }
+  );
+}
+
 /**
  * Admin: reject an advertisement.
  */
