@@ -807,3 +807,14 @@ async function apiAdminGetAdDocumentation(id) {
     { headers: authHeaders() }
   );
 }
+
+
+// Free Trial advertising package
+async function apiActivateAdvertisingTrial() {
+  return await apiFetch('/api/business-ads/trial/activate', {
+    method: 'POST', headers: authHeaders(), body: JSON.stringify({})
+  });
+}
+async function apiGetAdvertisingTrial() {
+  return await apiFetch('/api/business-ads/trial', { headers: authHeaders() });
+}
