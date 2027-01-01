@@ -200,6 +200,11 @@ document.addEventListener('DOMContentLoaded', async function () {
   const status = document.getElementById('dashboard-status');
   const rows = document.getElementById('ad-analytics-rows');
   const productForm = document.getElementById('product-form');
+  const productType = productForm.elements.type;
+  const productStock = productForm.elements.stock;
+  productType.addEventListener('change', function () {
+    if (productType.value === 'c2c' && Number(productStock.value) === 0) productStock.value = '1';
+  });
   const productList = document.getElementById('store-products');
   const orderList = document.getElementById('seller-order-list');
   document.getElementById('public-store-link').href = './store.html?id=' + encodeURIComponent(sellerId || '');
