@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C2C COD Management | msukasha</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../style.css?v=host-grotesk-20261213e">
+  <style>
+    .cod-wrap{max-width:1280px;margin:32px auto 64px}
+    .cod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:13px;margin:22px 0}
+    .cod-card,.cod-panel{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:17px}
+    .cod-card strong{display:block;font-size:22px;margin-top:8px}
+    .cod-panel{margin:18px 0}
+    .cod-muted{color:var(--muted);font-size:13px}
+    .cod-row{border-bottom:1px solid var(--border);padding:15px 0}
+    .cod-row:last-child{border-bottom:0}
+    .cod-actions,.cod-filter{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .cod-actions input,.cod-actions select,.cod-filter input,.cod-filter select,.cod-settings input,.cod-settings select{padding:9px;border:1px solid var(--border);border-radius:7px;font:inherit;max-width:100%}
+    .cod-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+    .cod-settings label{display:block;font-weight:600;margin-bottom:5px}
+    .cod-table-wrap{overflow:auto}
+    .cod-table{width:100%;border-collapse:collapse;min-width:850px}
+    .cod-table th,.cod-table td{text-align:left;padding:10px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:top}
+    .cod-table th{color:var(--muted)}
+    .cod-notice{padding:12px;border-radius:8px;background:#fff8e7;color:#815b00;margin:12px 0}
+    .cod-status{min-height:20px;margin:9px 0;font-size:13px}
+    @media print{.site-header,.site-footer,.no-print,.cod-actions button{display:none!important}.cod-wrap{max-width:none;margin:0}.cod-panel,.cod-card{box-shadow:none;break-inside:avoid}}
+  </style>
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+  <main class="container cod-wrap">
+    <div class="cod-head" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div><p class="cod-muted">OWNER-ONLY FINANCIAL CONTROLS</p><h1>C2C COD Management</h1></div>
+      <div class="no-print"><button id="refresh-button" class="btn-outline" type="button">Refresh</button> <button id="export-button" class="btn-outline" type="button">Export Excel-compatible CSV</button> <button id="print-button" class="btn-outline" type="button">Print / Save PDF</button></div>
+    </div>
+    <p id="access-status" class="cod-notice" role="status">Checking authorized administrator access…</p>
+    <div id="cod-dashboard" hidden>
+      <p class="cod-notice">Manual reconciliation is active. No courier API or automatic courier-to-platform funds transfer is configured. Delivery and money collection are tracked separately.</p>
+      <section id="cod-stats" class="cod-grid"></section>
+      <section class="cod-panel no-print">
+        <h2>C2C commission and courier settings</h2>
+        <form id="settings-form" class="cod-settings">
+          <div><label for="commission-rate">Commission rate (%)</label><input id="commission-rate" name="commissionRate" type="number" min="0" max="100" step="0.01" required></div>
+          <div><label for="minimum-payout">Minimum payout (Rs.)</label><input id="minimum-payout" name="minimumPayout" type="number" min="0" step="0.01" required></div>
+          <div><label for="settlement-schedule">Payout schedule</label><select id="settlement-schedule" name="settlementSchedule"><option value="weekly">Weekly</option><option value="biweekly">Every two weeks</option><option value="monthly">Monthly</option></select></div>
+          <div><label for="courier-mode">Courier ownership</label><select id="courier-mode" name="courierMode"><option value="platform_owned">Platform-owned</option><option value="seller_owned">Seller-owned</option><option value="hybrid">Hybrid</option></select></div>
+          <div><label for="courier-provider">Courier provider</label><select id="courier-provider" name="courierProvider"><option value="">Manual / not configured</option><option value="leopards">Leopards Courier</option><option value="postex">PostEx</option><option value="trax">Trax</option><option value="other">Other</option></select></div>
+          <p class="cod-muted" style="grid-column:1/-1;margin:0">Commission basis is fixed to product price; shipping is excluded. Scheduled statements require administrator review and payment evidence before a payout can be marked paid.</p>
+          <div><button class="btn-primary" type="submit">Save settings</button></div>
+        </form>
+        <p id="settings-status" class="cod-status" role="status"></p>
+      </section>
+      <section class="cod-panel no-print">
+        <h2>Admin wallet adjustment</h2>
+        <p class="cod-muted">Use a signed amount and a clear reason. The action is recorded in the seller wallet and audit history.</p>
+        <form id="adjustment-form" class="cod-actions">
+          <label>Seller ID <input name="sellerId" maxlength="24" required></label>
+          <label>Adjustment amount (+/- Rs.) <input name="amount" type="number" step="0.01" required></label>
+          <label>Reason <input name="description" maxlength="500" required></label>
+          <button type="submit" class="btn-primary">Record adjustment</button>
+        </form>
+        <p id="adjustment-status" class="cod-status" role="status"></p>
+      </section>
+      <section class="cod-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div><h2 style="margin-bottom:4px">COD Orders</h2><p class="cod-muted">Admin-confirm delivery; reconcile the collected amount with a real reference or recorded proof.</p></div>
+        </div>
+        <form id="filter-form" class="cod-filter no-print">
+          <div><label class="cod-muted" for="filter-status">Order status</label><select name="status" id="filter-status"><option value="">All statuses</option><option>pending</option><option>confirmed</option><option>processing</option><option>shipped</option><option>out_for_delivery</option><option>delivery_failed</option><option>delivered</option><option>returned</option><option>cancelled</option></select></div>
+          <div><label class="cod-muted" for="filter-payment">Payment status</label><select name="paymentStatus" id="filter-payment"><option value="">All payment states</option><option>pending</option><option>collected</option><option>reconciled</option><option>settled</option><option>refunded</option></select></div>
+          <div><label class="cod-muted" for="filter-seller">Seller ID</label><input id="filter-seller" name="seller" maxlength="24" placeholder="Optional ObjectId"></div>
+          <div><label class="cod-muted" for="filter-from">From</label><input id="filter-from" name="from" type="date"></div>
+          <div><label class="cod-muted" for="filter-to">To</label><input id="filter-to" name="to" type="date"></div>
+          <button class="btn-primary" type="submit">Apply filters</button>
+        </form>
+        <div id="orders-list"><p class="cod-muted">Loading orders…</p></div>
+      </section>
+      <section class="cod-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div><h2>Seller settlements</h2><p class="cod-muted">Create statements only for delivered and collection-reconciled orders.</p></div>
+          <button class="btn-outline no-print" id="refresh-settlements" type="button">Refresh settlements</button>
+        </div>
+        <div class="cod-table-wrap"><table class="cod-table"><thead><tr><th>Settlement</th><th>Seller and payout destination</th><th>Orders</th><th>Gross</th><th>Commission</th><th>Seller payable</th><th>Status / payment proof</th><th class="no-print">Actions</th></tr></thead><tbody id="settlements-list"><tr><td colspan="8">Loading settlements…</td></tr></tbody></table></div>
+      </section>
+      <section class="cod-panel">
+        <h2>Financial audit trail</h2>
+        <div class="cod-table-wrap"><table class="cod-table"><thead><tr><th>Date</th><th>Administrator</th><th>Action</th><th>Record</th><th>Details</th></tr></thead><tbody id="audit-list"><tr><td colspan="5">Loading audit history…</td></tr></tbody></table></div>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer" id="site-footer"></footer>
+  <script src="../main.js"></script>
+  <script src="../api.js"></script>
+  <script>
+    (function(){
+      'use strict';
+      const ownerEmail='majid@msukasha.com';
+      const dashboard=document.getElementById('cod-dashboard');
+      const access=document.getElementById('access-status');
+      const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+      const money=value=>'Rs. '+Number(value||0).toLocaleString('en-PK',{minimumFractionDigits:2,maximumFractionDigits:2});
+      let orders=[];
+      let settlements=[];
+      let auditEntries=[];
+      let stats={};
+      function allowed(){
+        const user=getUser();
+        return Boolean(getToken()&&user&&user.role==='admin'&&String(user.email||'').toLowerCase()===ownerEmail);
+      }
+      async function request(path,method='GET',body){
+        return apiFetch(path,{method,headers:authHeaders(),...(body?{body:JSON.stringify(body)}:{})});
+      }
+      function renderStats(){
+        const labels=[
+          ['Total COD orders',stats.totalCodOrders],['Pending orders',stats.pendingCodOrders],
+          ['Shipped / out for delivery',stats.shippedOrders],['Delivered',stats.deliveredOrders],
+          ['Returned',stats.returnedOrders],['Verified COD collection',money(stats.totalCodCollection)],
+          ['Platform commission',money(stats.totalPlatformCommission)],['Net seller payable',money(stats.totalSellerPayable)],
+          ['Pending settlements',money(stats.pendingSettlements)],['Completed settlements',stats.completedSettlements]
+        ];
+        document.getElementById('cod-stats').innerHTML=labels.map(([label,value])=>`<div class="cod-card"><span class="cod-muted">${label}</span><strong>${value??'—'}</strong></div>`).join('');
+      }
+      function sellerIds(order){
+        const result=new Map();
+        (order.items||[]).filter(item=>item.type==='c2c'&&item.seller).forEach(item=>{
+          const seller=item.seller;
+          const id=typeof seller==='object'?(seller.id||seller._id):seller;
+          if(id)result.set(String(id),seller);
+        });
+        return [...result.entries()];
+      }
+      function renderOrders(){
+        const host=document.getElementById('orders-list');
+        if(!orders.length){host.innerHTML='<p class="cod-muted">No COD orders match these filters.</p>';return;}
+        const statuses=['pending','confirmed','processing','shipped','out_for_delivery','delivery_failed','delivered','returned','cancelled'];
+        host.innerHTML=orders.map(order=>{
+          const id=order.id||order._id;
+          const items=(order.items||[]).filter(item=>item.type==='c2c').map(item=>`<li>${esc(item.name)} × ${Number(item.qty)||1} — ${money(Number(item.price)*Number(item.qty))}</li>`).join('');
+          const sellerLinks=order.status==='delivered'&&order.paymentStatus==='reconciled'?sellerIds(order).map(([sellerId,seller])=>{
+            const name=typeof seller==='object'?seller.name||seller.email||sellerId:sellerId;
+            return `<button type="button" class="btn-outline" data-generate-seller="${esc(sellerId)}">Generate statement: ${esc(name)}</button>`;
+          }).join(' '):'';
+          const reconciled=['reconciled','settled'].includes(order.paymentStatus);
+          const collectionForm=order.status==='delivered'&&!reconciled?`<form class="cod-actions no-print" data-reconcile-order="${esc(id)}">
+              <label>Collected amount <input name="collectedAmount" type="number" min="${Number(order.subtotal)}" max="${Number(order.total)}" step="0.01" value="${Number(order.paymentCollection?.amount||order.total)}" required></label>
+              <label>Source <select name="source"><option value="manual">Manual verification</option><option value="courier">Courier collection</option></select></label>
+              <label>Reference <input name="reference" maxlength="200" placeholder="Required unless proof URL supplied"></label>
+              <label>Proof URL <input name="proofUrl" type="url" maxlength="2000" placeholder="Optional http(s) URL"></label>
+              <button class="btn-primary" type="submit">Reconcile collection</button>
+            </form>`:'';
+          const tracking=order.shipment||{};
+          const deliveryStatus=order.status==='delivered'
+            ?'Delivered — '+(reconciled?'collection reconciled':order.paymentStatus==='collected'?'courier collection reported; transfer not reconciled':'collection pending')
+            :esc(order.status);
+          return `<article class="cod-row" data-order-row="${esc(id)}">
+            <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h3>${esc(order.orderNumber||id)}</h3><strong>${deliveryStatus}</strong></div>
+            <p class="cod-muted">Buyer: ${esc(order.buyer?.name||'—')} · ${esc(order.buyer?.phone||'')} · ${esc(order.buyer?.email||'')}</p>
+            <p class="cod-muted">Ship to: ${esc(order.shipping?.city||'')} · ${esc(order.shipping?.address||'')}</p>
+            <ul>${items}</ul>
+            <p>Product subtotal: <strong>${money(order.subtotal)}</strong> · Order total: <strong>${money(order.total)}</strong> · Payment: ${esc(order.paymentMethod)} / ${esc(order.paymentStatus)}</p>
+            <p class="cod-muted">Courier: ${esc(tracking.courier||'not recorded')} · Tracking: ${esc(tracking.trackingNumber||'not recorded')} · Collection ref: ${esc(order.paymentCollection?.reference||'—')}</p>
+            <div class="cod-actions no-print">
+              <label>Delivery status <select data-status-select="${esc(id)}">${statuses.map(value=>`<option value="${value}"${value===order.status?' selected':''}>${value.replaceAll('_',' ')}</option>`).join('')}</select></label>
+              <button class="btn-outline" type="button" data-save-status="${esc(id)}">Save status</button>
+              ${sellerLinks}
+            </div>${collectionForm}
+            <p class="cod-status" data-order-message="${esc(id)}" role="status"></p>
+          </article>`;
+        }).join('');
+      }
+      function payoutSummary(details){
+        const payout=details||{};
+        if(payout.payoutMethod==='bank_transfer')return `Bank transfer · ${payout.bankName||''} · ${payout.bankAccountTitle||''} · ${payout.iban||payout.bankAccountNumber||'missing account'}`;
+        if(['jazzcash','easypaisa'].includes(payout.payoutMethod))return `${payout.payoutMethod} · ${payout.walletAccountTitle||''} · ${payout.walletNumber||'missing number'}`;
+        return 'Payout method not configured';
+      }
+      function renderSettlements(){
+        const host=document.getElementById('settlements-list');
+        host.innerHTML=settlements.map(item=>{
+          const id=item.id||item._id;
+          const seller=item.seller||{};
+          const ordersText=(item.orders||[]).map(line=>esc(line.order?.orderNumber||line.order||'')).join(', ');
+          const proof=item.proofUrl?`<a href="${esc(item.proofUrl)}" rel="noopener noreferrer" target="_blank">Payment proof</a>`:'';
+          const reference=esc(item.paymentReference||'');
+          const actions=item.status==='pending'?`<button class="btn-outline" data-approve-settlement="${esc(id)}">Approve</button>`:
+            item.status==='approved'?`<form data-pay-settlement="${esc(id)}" class="cod-actions no-print"><input name="paymentReference" maxlength="200" placeholder="Actual bank/wallet reference"><input name="proofUrl" type="url" maxlength="2000" placeholder="Or payment proof URL"><button class="btn-primary" type="submit">Record payment</button></form>`:'';
+          return `<tr><td>${esc(item.settlementNumber)}<br><span class="cod-muted">${item.createdAt?new Date(item.createdAt).toLocaleDateString():''}</span></td>
+            <td>${esc(seller.name||seller.email||'Seller')}<br><span class="cod-muted">${esc(payoutSummary(item.payoutDetails))}</span></td>
+            <td>${ordersText}</td><td>${money(item.grossAmount)}</td><td>${money(item.commissionAmount)}</td><td>${money(item.payableAmount)}</td>
+            <td>${esc(item.status)}<br>${reference} ${proof}</td><td class="no-print">${actions}</td></tr>`;
+        }).join('')||'<tr><td colspan="8">No settlement statements.</td></tr>';
+      }
+      function renderAudit(){
+        document.getElementById('audit-list').innerHTML=auditEntries.map(entry=>`<tr>
+          <td>${esc(entry.createdAt?new Date(entry.createdAt).toLocaleString():'—')}</td>
+          <td>${esc(entry.actor?.name||entry.actor?.email||'Courier/system')}</td>
+          <td>${esc(String(entry.action||'').replaceAll('_',' '))}</td>
+          <td>${esc(entry.entityType)} · ${esc(entry.entityId)}</td>
+          <td>${esc(JSON.stringify(entry.details||{}))}</td></tr>`).join('')||'<tr><td colspan="5">No audit entries yet.</td></tr>';
+      }
+      function settingsForm(settings){
+        const form=document.getElementById('settings-form');
+        form.elements.commissionRate.value=settings.commissionRate??2;
+        form.elements.minimumPayout.value=settings.minimumPayout??0;
+        form.elements.settlementSchedule.value=settings.settlementSchedule||'weekly';
+        form.elements.courierMode.value=settings.courierMode||'platform_owned';
+        form.elements.courierProvider.value=settings.courierProvider||'';
+      }
+      function filters(){
+        const params=new URLSearchParams(new FormData(document.getElementById('filter-form')));
+        for(const [key,value] of [...params.entries()])if(!value)params.delete(key);
+        return params.toString();
+      }
+      async function load(){
+        if(!allowed()){
+          access.textContent='Access denied. Sign in with the authorized owner administrator account.';
+          dashboard.hidden=true;
+          return;
+        }
+        try{
+          const query=filters();
+          const [dash,orderResult,settlementResult,auditResult]=await Promise.all([
+            request('/api/admin/cod/dashboard'),
+            request('/api/admin/cod/orders'+(query?'?'+query:'')),
+            request('/api/admin/cod/settlements'),
+            request('/api/admin/cod/audit')
+          ]);
+          stats=dash.stats||{};
+          orders=orderResult.orders||[];
+          settlements=settlementResult.settlements||[];
+          auditEntries=auditResult.entries||[];
+          renderStats();renderOrders();renderSettlements();renderAudit();settingsForm(dash.settings||{});
+          dashboard.hidden=false;
+          access.textContent='Authorized owner session. COD payments remain pending until an administrator records and verifies collection evidence.';
+          access.style.background='#eaf7ee';access.style.color='#176b35';
+        }catch(error){access.textContent=error.message||'Could not load COD management data.';access.style.background='#fff3f0';access.style.color='#9c2f19';}
+      }
+      document.getElementById('refresh-button').addEventListener('click',load);
+      document.getElementById('refresh-settlements').addEventListener('click',load);
+      document.getElementById('filter-form').addEventListener('submit',event=>{event.preventDefault();load();});
+      document.getElementById('settings-form').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget,status=document.getElementById('settings-status');
+        const data=Object.fromEntries(new FormData(form).entries());
+        data.commissionRate=Number(data.commissionRate);data.minimumPayout=Number(data.minimumPayout);
+        status.textContent='Saving settings…';
+        try{await request('/api/admin/cod/settings','PUT',data);status.textContent='Settings saved.';status.style.color='#16803d';}
+        catch(error){status.textContent=error.message||'Settings could not be saved.';status.style.color='#b42318';}
+      });
+      document.getElementById('adjustment-form').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget,status=document.getElementById('adjustment-status');
+        const data=Object.fromEntries(new FormData(form).entries());
+        data.amount=Number(data.amount);
+        status.textContent='Recording adjustment…';
+        try{await request(`/api/admin/cod/sellers/${encodeURIComponent(data.sellerId)}/adjustments`,'POST',{amount:data.amount,description:data.description});form.reset();status.textContent='Adjustment recorded.';status.style.color='#16803d';await load();}
+        catch(error){status.textContent=error.message||'Could not record adjustment.';status.style.color='#b42318';}
+      });
+      document.getElementById('orders-list').addEventListener('click',async event=>{
+        const statusButton=event.target.closest('[data-save-status]');
+        const generateButton=event.target.closest('[data-generate-seller]');
+        if(statusButton){
+          const id=statusButton.dataset.saveStatus;
+          const status=document.querySelector(`[data-status-select="${CSS.escape(id)}"]`).value;
+          const message=document.querySelector(`[data-order-message="${CSS.escape(id)}"]`);
+          statusButton.disabled=true;
+          try{await request(`/api/admin/cod/orders/${encodeURIComponent(id)}/status`,'PATCH',{status});await load();}
+          catch(error){message.textContent=error.message||'Could not update order status.';message.style.color='#b42318';statusButton.disabled=false;}
+        }else if(generateButton){
+          generateButton.disabled=true;
+          try{await request('/api/admin/cod/settlements','POST',{sellerId:generateButton.dataset.generateSeller});await load();}
+          catch(error){const row=generateButton.closest('[data-order-row]');row.querySelector('[data-order-message]').textContent=error.message||'Could not create settlement.';row.querySelector('[data-order-message]').style.color='#b42318';generateButton.disabled=false;}
+        }
+      });
+      document.getElementById('orders-list').addEventListener('submit',async event=>{
+        const form=event.target.closest('[data-reconcile-order]');
+        if(!form)return;
+        event.preventDefault();
+        const data=Object.fromEntries(new FormData(form).entries());
+        data.collectedAmount=Number(data.collectedAmount);
+        const id=form.dataset.reconcileOrder;
+        const message=document.querySelector(`[data-order-message="${CSS.escape(id)}"]`);
+        const button=form.querySelector('button[type="submit"]');
+        button.disabled=true;
+        try{await request(`/api/admin/cod/orders/${encodeURIComponent(id)}/reconcile`,'PATCH',data);await load();}
+        catch(error){message.textContent=error.message||'Collection could not be reconciled.';message.style.color='#b42318';button.disabled=false;}
+      });
+      document.getElementById('settlements-list').addEventListener('click',async event=>{
+        const button=event.target.closest('[data-approve-settlement]');
+        if(!button)return;
+        button.disabled=true;
+        try{await request(`/api/admin/cod/settlements/${encodeURIComponent(button.dataset.approveSettlement)}/approve`,'PATCH',{});await load();}
+        catch(error){alert(error.message||'Settlement approval failed.');button.disabled=false;}
+      });
+      document.getElementById('settlements-list').addEventListener('submit',async event=>{
+        const form=event.target.closest('[data-pay-settlement]');
+        if(!form)return;
+        event.preventDefault();
+        const data=Object.fromEntries(new FormData(form).entries());
+        const button=form.querySelector('button[type="submit"]');
+        button.disabled=true;
+        try{await request(`/api/admin/cod/settlements/${encodeURIComponent(form.dataset.paySettlement)}/pay`,'PATCH',data);await load();}
+        catch(error){alert(error.message||'Payment could not be recorded.');button.disabled=false;}
+      });
+      function csvCell(value){return '"'+String(value??'').replace(/"/g,'""')+'"';}
+      document.getElementById('export-button').addEventListener('click',()=>{
+        const rows=[['Record type','Reference','Status','Seller / buyer','Created','Product amount','Collection / commission','Payment reference','Seller payable']];
+        orders.forEach(order=>rows.push(['Order',order.orderNumber,order.status,order.buyer?.name,order.createdAt,order.subtotal,order.paymentCollection?.amount,order.paymentCollection?.reference,Number(order.subtotal||0)-Number(order.c2cCommissionTotal||0)]));
+        settlements.forEach(item=>rows.push(['Settlement',item.settlementNumber,item.status,item.seller?.name,item.createdAt,item.grossAmount,item.commissionAmount,item.paymentReference,item.payableAmount]));
+        const blob=new Blob([rows.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+        const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='c2c-cod-report.csv';link.click();URL.revokeObjectURL(link.href);
+      });
+      document.getElementById('print-button').addEventListener('click',()=>window.print());
+      document.addEventListener('DOMContentLoaded',load);
+    })();
+  </script>
+</body>
+</html>

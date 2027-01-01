@@ -66,7 +66,11 @@ document.addEventListener('DOMContentLoaded', function(){
       const order=orders.find(item=>String(item.orderNumber||'').toLowerCase()===reference);
       if(!order){result.textContent='No order with that reference was found in your account.';return;}
       const items=(order.items||[]).map(item=>`${escHtml(item.name||'Product')} × ${Number(item.qty)||1}`).join(', ');
-      result.innerHTML='<div class="callout"><strong>Order '+escHtml(order.orderNumber||'')+'</strong><p>Status: '+escHtml(order.status||'pending')+'</p><p>'+items+'</p></div>';
+      const shipment=order.shipment||{};
+      const tracking=shipment.trackingUrl
+        ?' · <a href="'+escHtml(shipment.trackingUrl)+'" rel="noopener noreferrer" target="_blank">Track shipment</a>'
+        :'';
+      result.innerHTML='<div class="callout"><strong>Order '+escHtml(order.orderNumber||'')+'</strong><p>Delivery status: '+escHtml(order.status||'pending')+'</p><p>Payment status: '+escHtml(order.paymentStatus||'pending')+'</p><p>Courier: '+escHtml(shipment.courier||'not yet recorded')+' · Tracking number: '+escHtml(shipment.trackingNumber||'not yet recorded')+tracking+'</p><p>'+items+'</p></div>';
     }catch(error){result.textContent=error.message||'Could not load your order status.';}
   });
 });

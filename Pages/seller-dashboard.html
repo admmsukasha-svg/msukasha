@@ -63,6 +63,8 @@
       <a class="feature-card card" href="./advertise.html"><div class="ficon"><i class="fas fa-bullhorn"></i></div><h3>Advertise Your Business</h3><p>Run a paid promotion across msukasha.</p></a>
       <a class="feature-card card" href="./start-verification.html"><div class="ficon"><i class="fas fa-certificate"></i></div><h3>Get Verified</h3><p>Apply for a verified supplier badge.</p></a>
       <a class="feature-card card" href="./messages.html"><div class="ficon"><i class="fas fa-comment-dots"></i></div><h3>Buyer Messages &amp; Video Calls</h3><p>Reply to buyers and arrange a video call from any conversation.</p></a>
+      <a class="feature-card card" href="./seller-wallet.html"><div class="ficon"><i class="fas fa-wallet"></i></div><h3>C2C Seller Wallet</h3><p>View verified COD balances, commission and settlement history.</p></a>
+      <a class="feature-card card" id="admin-cod-management-link" href="./admin-cod.html" hidden><div class="ficon"><i class="fas fa-money-bill-transfer"></i></div><h3>C2C COD Management</h3><p>Reconcile collections and manage seller settlements.</p></a>
       <a class="feature-card card" href="./settings.html"><div class="ficon"><i class="fas fa-gear"></i></div><h3>Seller Settings</h3><p>Manage your account and payout details.</p></a>
     </div>
     <section class="card store-section">
@@ -197,6 +199,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   }
 
   dashboard.hidden = false;
+  if (role === 'admin') document.getElementById('admin-cod-management-link').hidden = false;
   const status = document.getElementById('dashboard-status');
   const rows = document.getElementById('ad-analytics-rows');
   const productForm = document.getElementById('product-form');
@@ -301,13 +304,17 @@ document.addEventListener('DOMContentLoaded', async function () {
       const id = order.id || order._id;
       const items = (order.items || []).map(item => `<li>${escapeHtml(item.name)} × ${Number(item.qty) || 1} — Rs. ${(Number(item.price) * (Number(item.qty) || 1)).toLocaleString('en-PK')}</li>`).join('');
       const shipping = order.shipping || {};
-      const statuses = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
+      const isC2C = order.items.some(item => item.type === 'c2c');
+      const statuses = ['pending', 'confirmed', 'processing', 'shipped', 'out_for_delivery', 'delivery_failed', ...(!isC2C ? ['delivered'] : []), 'cancelled'];
+      if (!statuses.includes(order.status)) statuses.push(order.status);
       return `<article class="order-card">
         <h3>${escapeHtml(order.orderNumber || id)}</h3>
         <p>Customer: ${escapeHtml(shipping.name || 'Customer')} · ${escapeHtml(shipping.phone || '')}</p>
         <p>Delivery: ${escapeHtml(shipping.city || '')} · ${escapeHtml(shipping.address || '')}</p>
         <ul class="order-items">${items}</ul>
-        <p><strong>Order status:</strong> ${escapeHtml(order.status)}</p>
+        <p><strong>Order status:</strong> ${escapeHtml(order.status)} · <strong>Payment:</strong> ${escapeHtml(order.paymentStatus || 'pending')}</p>
+        ${order.paymentMethod === 'cod' ? '<p>COD proceeds and commission remain pending until delivery and collection are verified by an administrator.</p>' : ''}
+        ${order.shipment && (order.shipment.courier || order.shipment.trackingNumber) ? `<p>Courier: ${escapeHtml(order.shipment.courier || '')} · Tracking: ${escapeHtml(order.shipment.trackingNumber || '')}</p>` : ''}
         <div style="display:flex;gap:8px;align-items:center;margin-top:10px;">
           <label for="order-status-${escapeHtml(id)}" class="sr-only">Update order status</label>
           <select id="order-status-${escapeHtml(id)}" data-order-status>${statuses.map(value => `<option value="${value}"${value === order.status ? ' selected' : ''}>${value}</option>`).join('')}</select>
@@ -451,7 +458,14 @@ document.addEventListener('DOMContentLoaded', async function () {
     const select = orderList.querySelector(`#order-status-${CSS.escape(orderId)}`);
     button.disabled = true;
     try {
-      await apiUpdateOrderStatus(orderId, select.value);
+      let shipment;
+      if (['shipped', 'out_for_delivery'].includes(select.value)) {
+        const courier = window.prompt('Courier name (optional):') || '';
+        const trackingNumber = window.prompt('Tracking number (optional):') || '';
+        const trackingUrl = window.prompt('Tracking URL (optional):') || '';
+        shipment = { courier, trackingNumber, trackingUrl };
+      }
+      await apiUpdateOrderStatus(orderId, select.value, shipment);
       const result = await apiGetSellerOrders();
       renderOrders(result);
       showToast('Order status updated.', 'success');

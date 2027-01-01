@@ -467,11 +467,15 @@ async function apiGetSellerOrders() {
   return data.orders || [];
 }
 
-async function apiUpdateOrderStatus(id, status) {
+async function apiGetSellerWallet() {
+  return await apiFetch("/api/seller/wallet", { headers: authHeaders() });
+}
+
+async function apiUpdateOrderStatus(id, status, shipment) {
   return await apiFetch("/api/orders/" + encodeURIComponent(id) + "/status", {
     method: "PATCH",
     headers: authHeaders(),
-    body: JSON.stringify({ status })
+    body: JSON.stringify({ status, ...(shipment ? { shipment } : {}) })
   });
 }
 
