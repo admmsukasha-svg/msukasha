@@ -327,27 +327,9 @@ async function syncCartFromDB(uid) {
     const data = await apiFetch("/api/cart/" + uid, { headers: authHeaders() });
     localStorage.setItem("msukasha_cart", JSON.stringify(data.items || []));
     updateCartCount();
+    window.dispatchEvent(new CustomEvent("msukasha:cart-updated"));
   } catch(e) { console.warn("Cart load:", e.message); }
 }
-
-/* Override addToCart */
-window.addToCart = function(product) {
-  const cart = getCart();
-  const ex   = cart.find(i => i.id === product.id);
-  if (ex) ex.qty = (ex.qty || 1) + 1;
-  else cart.push({ ...product, qty: 1 });
-  saveCart(cart);
-  updateCartCount();
-  showToast("Added to cart!", "success");
-  syncCartToDB();
-};
-
-/* Override removeFromCart */
-window.removeFromCart = function(id) {
-  saveCart(getCart().filter(i => i.id !== id));
-  updateCartCount();
-  syncCartToDB();
-};
 
 /* ============================================================
    WISHLIST — per user, synced to MongoDB

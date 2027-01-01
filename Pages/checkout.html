@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | msukasha</title>
+  <meta name="description" content="Review your marketplace order and delivery details.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../style.css?v=host-grotesk-20261213e">
+  <style>
+    .checkout-page{padding:30px 0 64px}
+    .checkout-wrap{max-width:1000px;margin:0 auto}
+    .checkout-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:22px;align-items:start}
+    .checkout-grid[hidden]{display:none}
+    .checkout-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-sm)}
+    .checkout-card h2{margin:0 0 18px;font-size:20px}
+    .checkout-item{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;padding:15px 0;border-bottom:1px solid var(--border)}
+    .checkout-item:last-child{border-bottom:0}
+    .checkout-item-name{margin:0 0 5px;font-weight:700;color:var(--dark)}
+    .checkout-item-meta,.checkout-note{margin:0;color:var(--muted);font-size:13px}
+    .checkout-item-side{text-align:right}
+    .checkout-qty{width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--border);border-radius:7px;font:inherit}
+    .checkout-line-total{margin-top:7px;font-weight:700;color:var(--dark)}
+    .checkout-field{margin-bottom:15px}
+    .checkout-field label{display:block;margin-bottom:6px;font-weight:600}
+    .checkout-field input,.checkout-field textarea,.checkout-field select{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--border);border-radius:7px;font:inherit}
+    .checkout-method{display:block;border:1px solid var(--border);border-radius:8px;padding:12px;margin:9px 0;cursor:pointer}
+    .checkout-method:has(input:checked){border-color:var(--orange);background:var(--orange-light)}
+    .checkout-method input{accent-color:var(--orange);margin-right:8px}
+    .checkout-error{display:none;margin:0 0 16px;padding:12px;border:1px solid #efb5a9;border-radius:8px;background:#fff3f0;color:#9c2f19}
+    .checkout-summary-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;color:var(--muted)}
+    .checkout-total{border-top:2px solid var(--border);margin-top:8px;padding-top:14px;font-size:18px;font-weight:700;color:var(--dark)}
+    .checkout-submit{width:100%;justify-content:center;margin-top:12px}
+    .checkout-success{display:none;text-align:center;padding:35px 20px}
+    .checkout-success i{font-size:44px;color:#218838}
+    .checkout-success h2{margin:12px 0 5px}
+    .checkout-success p{color:var(--muted)}
+    @media(max-width:760px){.checkout-grid{grid-template-columns:1fr}.checkout-card{padding:19px}.checkout-item{grid-template-columns:minmax(0,1fr) 110px}}
+  </style>
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+  <main class="checkout-page">
+    <div class="container checkout-wrap">
+      <div class="breadcrumb" style="margin-bottom:18px"><a href="../index.html">Home</a><i class="fas fa-chevron-right"></i><a href="./cart.html">Cart</a><i class="fas fa-chevron-right"></i><span>Checkout</span></div>
+      <h1 style="font-size:26px;margin:0 0 20px">Checkout</h1>
+      <p class="checkout-error" id="checkout-error" role="alert"></p>
+      <section class="checkout-grid" id="checkout-form-wrap" hidden>
+        <form class="checkout-card" id="checkout-form">
+          <h2>Delivery details</h2>
+          <div class="checkout-field"><label for="shipping-name">Full name</label><input id="shipping-name" name="name" maxlength="120" autocomplete="name" required></div>
+          <div class="checkout-field"><label for="shipping-phone">Phone</label><input id="shipping-phone" name="phone" maxlength="30" autocomplete="tel" required></div>
+          <div class="checkout-field"><label for="shipping-city">City</label><input id="shipping-city" name="city" maxlength="80" autocomplete="address-level2"></div>
+          <div class="checkout-field"><label for="shipping-address">Delivery address</label><textarea id="shipping-address" name="address" maxlength="300" rows="3" autocomplete="street-address" required></textarea></div>
+
+          <h2 style="margin-top:24px">Payment method</h2>
+          <label class="checkout-method"><input type="radio" name="paymentMethod" value="cod" checked> Cash on delivery</label>
+          <label class="checkout-method"><input type="radio" name="paymentMethod" value="bank_transfer"> Bank transfer</label>
+          <label class="checkout-method"><input type="radio" name="paymentMethod" value="jazzcash"> JazzCash</label>
+          <label class="checkout-method"><input type="radio" name="paymentMethod" value="easypaisa"> Easypaisa</label>
+          <label class="checkout-method"><input type="radio" name="paymentMethod" value="card"> Card <span class="checkout-note">A card gateway is not connected; no card details or charge are processed here.</span></label>
+          <div class="checkout-field"><label for="order-note">Order note (optional)</label><textarea id="order-note" name="note" maxlength="1000" rows="2"></textarea></div>
+          <p class="checkout-note">Placing an order does not charge a payment method. Any manual transfer must be confirmed separately.</p>
+          <button class="btn-primary checkout-submit" id="place-order-button" type="submit"><i class="fas fa-lock"></i> Place order</button>
+        </form>
+
+        <aside class="checkout-card">
+          <h2>Order summary</h2>
+          <div id="checkout-items"><p class="checkout-note">Loading listing details…</p></div>
+          <div class="checkout-summary-row"><span>Subtotal</span><strong id="checkout-subtotal">—</strong></div>
+          <div class="checkout-summary-row"><span>Shipping (current backend fee)</span><strong id="checkout-shipping">—</strong></div>
+          <div class="checkout-summary-row checkout-total"><span>Estimated total</span><strong id="checkout-total">—</strong></div>
+        </aside>
+      </section>
+      <section class="checkout-card checkout-success" id="checkout-success" aria-live="polite"></section>
+    </div>
+  </main>
+  <footer class="site-footer" id="site-footer"></footer>
+  <script src="../main.js"></script>
+  <script src="../api.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const STORAGE_KEY = 'msukasha_pending_checkout';
+      const errorBox = document.getElementById('checkout-error');
+      const formWrap = document.getElementById('checkout-form-wrap');
+      const form = document.getElementById('checkout-form');
+      const submitButton = document.getElementById('place-order-button');
+      const itemsRoot = document.getElementById('checkout-items');
+      let checkout = null;
+      let products = [];
+
+      function showError(message) {
+        errorBox.textContent = message;
+        errorBox.style.display = 'block';
+      }
+
+      function getPendingCheckout() {
+        try {
+          const value = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || 'null');
+          if (value && Array.isArray(value.items) && value.items.length) return value;
+        } catch (error) {
+          sessionStorage.removeItem(STORAGE_KEY);
+        }
+        const cart = getCart();
+        return cart.length ? {
+          source: 'cart',
+          type: cart[0].type,
+          items: cart.filter(item => item.type === cart[0].type).map(item => ({ productId: String(item.id), qty: Number(item.qty) || 1 }))
+        } : null;
+      }
+
+      function formatMoney(value, type) {
+        return type === 'b2b'
+          ? '$' + Number(value).toFixed(2)
+          : 'Rs. ' + Number(value).toLocaleString('en-PK');
+      }
+
+      function currentQuantity(product, index) {
+        const value = Number(document.getElementById('checkout-qty-' + index)?.value);
+        return Number.isSafeInteger(value) ? value : 0;
+      }
+
+      function quantityIsValid(product, quantity) {
+        const minimum = product.type === 'b2b' ? Math.max(1, Number(product.moq) || 1) : 1;
+        return Number.isSafeInteger(quantity) && quantity >= minimum && quantity <= Number(product.stock);
+      }
+
+      function renderSummary() {
+        const lines = products.map((product, index) => {
+          const minimum = product.type === 'b2b' ? Math.max(1, Number(product.moq) || 1) : 1;
+          const image = product.img ? '<img src="' + escHtml(msImg(product)) + '" alt="" style="width:54px;height:44px;object-fit:cover;border-radius:6px;margin-right:10px;">' : '';
+          return '<div class="checkout-item"><div style="display:flex;align-items:center">' + image + '<div><p class="checkout-item-name">' + escHtml(product.name) + '</p><p class="checkout-item-meta">' + formatMoney(product.price, product.type) + ' / ' + escHtml(product.unit || 'item') + (product.type === 'b2b' ? ' · MOQ ' + minimum : '') + ' · Stock ' + Number(product.stock) + '</p></div></div><div class="checkout-item-side"><label class="checkout-note" for="checkout-qty-' + index + '">Quantity</label><input class="checkout-qty" id="checkout-qty-' + index + '" type="number" min="' + minimum + '" max="' + Number(product.stock) + '" step="1" value="' + Number(checkout.items[index].qty) + '" required><div class="checkout-line-total" id="checkout-line-' + index + '"></div></div></div>';
+        }).join('');
+        itemsRoot.innerHTML = lines;
+        products.forEach((product, index) => {
+          document.getElementById('checkout-qty-' + index).addEventListener('input', updateTotals);
+        });
+        updateTotals();
+      }
+
+      function updateTotals() {
+        let total = 0;
+        products.forEach((product, index) => {
+          const quantity = currentQuantity(product, index);
+          const lineTotal = Number(product.price) * quantity;
+          total += lineTotal;
+          document.getElementById('checkout-line-' + index).textContent = formatMoney(lineTotal, product.type);
+        });
+        const currencyType = products[0]?.type || 'c2c';
+        document.getElementById('checkout-subtotal').textContent = formatMoney(total, currencyType);
+        document.getElementById('checkout-total').textContent = formatMoney(total, currencyType);
+        const valid = products.every((product, index) => quantityIsValid(product, currentQuantity(product, index)));
+        submitButton.disabled = !valid;
+        if (!valid) showError('Enter a whole-number quantity within current stock. B2B orders must meet the MOQ.');
+        else errorBox.style.display = 'none';
+      }
+
+      async function loadCheckout() {
+        checkout = getPendingCheckout();
+        if (!checkout) {
+          showError('Your cart is empty. Add an active seller listing before checkout.');
+          return;
+        }
+        if (!getToken()) {
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(checkout));
+          window.location.href = './login.html?next=checkout.html';
+          return;
+        }
+        if (checkout.items.length > 100) {
+          showError('Please place orders of up to 100 unique listings at a time.');
+          return;
+        }
+        const ids = new Set();
+        const requested = checkout.items.map(item => {
+          const id = String(item.productId || item.id || '');
+          const qty = Number(item.qty || item.quantity);
+          if (!/^[a-f\d]{24}$/i.test(id) || !Number.isSafeInteger(qty) || qty < 1 || ids.has(id)) {
+            throw new Error('Your selected items or quantities are invalid. Return to your cart and try again.');
+          }
+          ids.add(id);
+          return { productId: id, qty };
+        });
+        try {
+          products = await Promise.all(requested.map(async item => {
+            const result = await apiGetProduct(item.productId);
+            return { ...result.product, id: result.product.id || result.product._id, requestedQty: item.qty };
+          }));
+          const orderType = products[0]?.type;
+          if (!orderType || products.some(product => product.type !== orderType)) {
+            throw new Error('B2B and C2C products must be checked out as separate orders.');
+          }
+          checkout.items = products.map(product => ({ productId: String(product.id), qty: product.requestedQty }));
+          const user = getUser() || {};
+          document.getElementById('checkout-shipping').textContent = formatMoney(0, orderType) + ' · not configured';
+          document.getElementById('shipping-name').value = user.name || '';
+          document.getElementById('shipping-phone').value = user.phone || '';
+          document.getElementById('shipping-city').value = user.city || '';
+          document.getElementById('shipping-address').value = user.profile?.address || '';
+          formWrap.hidden = false;
+          renderSummary();
+        } catch (error) {
+          showError(error.message || 'Could not load the selected listings. Please return to your cart.');
+        }
+      }
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        errorBox.style.display = 'none';
+        const quantities = products.map((product, index) => currentQuantity(product, index));
+        if (!products.every((product, index) => quantityIsValid(product, quantities[index]))) {
+          showError('Enter a whole-number quantity within stock. B2B orders must meet the MOQ.');
+          return;
+        }
+        const data = new FormData(form);
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Placing order…';
+        try {
+          const result = await apiPlaceOrder({
+            items: products.map((product, index) => ({ productId: product.id, qty: quantities[index] })),
+            shippingAddress: {
+              name: String(data.get('name') || '').trim(),
+              phone: String(data.get('phone') || '').trim(),
+              city: String(data.get('city') || '').trim(),
+              address: String(data.get('address') || '').trim()
+            },
+            paymentMethod: String(data.get('paymentMethod') || 'cod'),
+            note: String(data.get('note') || '').trim()
+          });
+          if (checkout.source === 'cart') {
+            const purchased = new Set(products.map(product => String(product.id)));
+            saveCart(getCart().filter(item => !purchased.has(String(item.id))));
+            updateCartCount();
+          }
+          sessionStorage.removeItem(STORAGE_KEY);
+          formWrap.hidden = true;
+          const success = document.getElementById('checkout-success');
+          success.innerHTML = '<i class="fas fa-circle-check"></i><h2>Order placed</h2><p>Your order reference is <strong>' + escHtml(result.orderNumber || result.orderId || '') + '</strong>. The seller will process the order using the delivery details provided.</p><a class="btn-primary" href="./my-account.html">View my account</a> <a class="btn-outline" href="./shop.html">Continue shopping</a>';
+          success.style.display = 'block';
+        } catch (error) {
+          showError(error.message || 'The order could not be placed. Please check the quantity and availability, then try again.');
+          submitButton.disabled = false;
+          submitButton.innerHTML = '<i class="fas fa-lock"></i> Place order';
+        }
+      });
+
+      loadCheckout().catch(error => showError(error.message || 'Checkout could not be loaded.'));
+    })();
+  </script>
+</body>
+</html>

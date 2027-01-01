@@ -48,12 +48,32 @@ document.addEventListener("DOMContentLoaded", function(){
       <button class="feature-card card" style="text-align:left;border:1px solid var(--border);cursor:pointer;" onclick="logout()"><div class="ficon" style="background:#F7E4DA;color:#C0392B;"><i class="fas fa-right-from-bracket"></i></div><h3>Sign Out</h3><p>End your msukasha session on this device.</p></button>
     </div>
     <section class="card" style="margin-top:28px;padding:22px;">
+      <h2 style="margin-top:0;">My Orders</h2>
+      <div id="my-order-list">Loading your orders…</div>
+    </section>
+    <section class="card" style="margin-top:28px;padding:22px;">
       <h2 style="margin-top:0;">My C2C Product Listings</h2>
       <p style="color:#667085;">Track the review status of products submitted through Post a Free Ad.</p>
       <div id="my-c2c-listings">Loading your C2C listings…</div>
     </section>`;
+  loadMyOrders();
   loadMyC2CListings();
 });
+
+async function loadMyOrders(){
+  const host=document.getElementById('my-order-list');
+  try{
+    const orders=await apiGetMyOrders();
+    if(!orders.length){host.innerHTML='<p>You have not placed any orders yet. <a href="./shop.html">Browse listings</a>.</p>';return;}
+    host.innerHTML=orders.map(order=>{
+      const items=(order.items||[]).map(item=>`${escHtml(item.name||'Product')} × ${Number(item.qty)||1}`).join(', ');
+      const type=order.items&&order.items[0]&&order.items[0].type;
+      const total=type==='b2b'?'$'+Number(order.total||0).toFixed(2):'Rs. '+Number(order.total||0).toLocaleString('en-PK');
+      const date=order.createdAt?new Date(order.createdAt).toLocaleDateString():'';
+      return `<article style="padding:14px 0;border-bottom:1px solid #edf0f4;"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;"><strong>${escHtml(order.orderNumber||order.id||'Order')}</strong><strong>${escHtml(order.status||'pending')}</strong></div><p style="margin:6px 0;color:#667085;">${items}</p><p style="margin:0;color:#667085;">${date} · ${escHtml(order.paymentMethod||'')} · ${total}</p></article>`;
+    }).join('');
+  }catch(error){host.textContent=error.message||'Could not load your orders.';}
+}
 
 async function loadMyC2CListings(){
   const host=document.getElementById('my-c2c-listings');
