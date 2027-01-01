@@ -85,8 +85,33 @@ async function loadMyC2CListings(){
       const status=p.moderationStatus||'pending';
       const color=status==='approved'?'#16803d':status==='rejected'?'#b42318':'#9a6700';
       const label=status==='approved'?'Approved — visible in C2C marketplace':status==='rejected'?'Rejected':'Pending admin approval';
-      return `<div style="display:flex;justify-content:space-between;gap:15px;align-items:center;padding:13px 0;border-bottom:1px solid #edf0f4;flex-wrap:wrap;"><div><strong>${escHtml(p.name||'Untitled product')}</strong><div style="font-size:13px;color:#667085;">Rs. ${Number(p.price||0).toLocaleString('en-PK')} · ${escHtml(p.location||'')}</div>${p.moderationNote?`<div style="font-size:13px;color:#b42318;">Admin note: ${escHtml(p.moderationNote)}</div>`:''}</div><strong style="color:${color};font-size:13px;">${label}</strong></div>`;
+      const id=String(p.id||p._id||'');
+      return `<div data-c2c-listing="${escHtml(id)}" style="display:flex;justify-content:space-between;gap:15px;align-items:center;padding:13px 0;border-bottom:1px solid #edf0f4;flex-wrap:wrap;"><div><strong>${escHtml(p.name||'Untitled product')}</strong><div style="font-size:13px;color:#667085;">Rs. ${Number(p.price||0).toLocaleString('en-PK')} · ${escHtml(p.location||'')}</div>${p.moderationNote?`<div style="font-size:13px;color:#b42318;">Admin note: ${escHtml(p.moderationNote)}</div>`:''}<label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;">Available stock <input data-stock-input type="number" min="0" max="100000000" step="1" value="${Number(p.stock)||0}" style="width:100px;padding:6px;border:1px solid var(--border);border-radius:6px;"></label><button type="button" class="btn-outline" data-save-stock data-product-id="${escHtml(id)}" style="margin-top:7px;">Update stock</button><span data-stock-status role="status" style="font-size:12px;margin-left:8px;"></span></div><strong style="color:${color};font-size:13px;">${label}</strong></div>`;
     }).join('');
+    host.addEventListener('click',async function(event){
+      const button=event.target instanceof Element?event.target.closest('button[data-save-stock]'):null;
+      if(!button||!host.contains(button))return;
+      const row=button.closest('[data-c2c-listing]');
+      const input=row&&row.querySelector('[data-stock-input]');
+      const rawStock=input&&input.value.trim();
+      const stock=rawStock===''?NaN:Number(rawStock);
+      const message=row&&row.querySelector('[data-stock-status]');
+      if(!Number.isSafeInteger(stock)||stock<0||stock>100000000){
+        if(message){message.textContent='Enter a whole number from 0 to 100000000.';message.style.color='#b42318';}
+        return;
+      }
+      button.disabled=true;
+      button.textContent='Saving…';
+      try{
+        await apiUpdateProduct(button.dataset.productId,{stock});
+        if(message){message.textContent=stock>0?'Stock updated. Approved, active listings with stock can be purchased.':'Stock updated. Buy Now is disabled while stock is zero.';message.style.color=stock>0?'#16803d':'#667085';}
+      }catch(error){
+        if(message){message.textContent=error.message||'Could not update stock.';message.style.color='#b42318';}
+      }finally{
+        button.disabled=false;
+        button.textContent='Update stock';
+      }
+    });
   }catch(e){host.textContent=e.message||'Could not load your C2C listings.';}
 }
 </script>

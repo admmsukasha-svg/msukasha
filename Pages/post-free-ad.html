@@ -73,7 +73,7 @@ async function msSubmitC2CProduct(event) {
     return;
   }
   const data = Object.fromEntries(new FormData(form).entries());
-  const payload = { type: "c2c", name: data.title, short: data.title, description: data.description, price: Number(data.price), cat: data.category, location: data.location, condition: data.condition, img: data.img || "", status: "active" };
+  const payload = { type: "c2c", name: data.title, short: data.title, description: data.description, price: Number(data.price), cat: data.category, location: data.location, condition: data.condition, img: data.img || "", stock: 1, status: "active" };
   const button = form.querySelector("button[type=submit]"); button.disabled = true; button.textContent = "Submitting…";
   try {
     const response = await apiAddProduct(payload);
