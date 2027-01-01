@@ -42,6 +42,7 @@ document.addEventListener("DOMContentLoaded", function(){
       <a class="feature-card card" href="./cart.html"><div class="ficon"><i class="fas fa-shopping-cart"></i></div><h3>Your Cart</h3><p>Review items you are ready to buy.</p></a>
       <a class="feature-card card" href="./wishlist.html"><div class="ficon"><i class="fas fa-heart"></i></div><h3>Wishlist</h3><p>Listings you have saved for later.</p></a>
       <a class="feature-card card" href="./seller-dashboard.html"><div class="ficon"><i class="fas fa-store"></i></div><h3>Seller Dashboard</h3><p>Manage your listings and ads.</p></a>
+      <a class="feature-card card" href="./seller-wallet.html"><div class="ficon"><i class="fas fa-wallet"></i></div><h3>C2C Seller Wallet</h3><p>Review COD proceeds, commission and payout details.</p></a>
       <a class="feature-card card" href="./track-order.html"><div class="ficon"><i class="fas fa-truck"></i></div><h3>Track Order</h3><p>Check the status of a wholesale order.</p></a>
       <a class="feature-card card" href="./messages.html"><div class="ficon"><i class="fas fa-comment-dots"></i></div><h3>Messages</h3><p>Conversations with buyers and sellers.</p></a>
       <a class="feature-card card" href="./settings.html"><div class="ficon"><i class="fas fa-gear"></i></div><h3>Settings</h3><p>Manage your account and role-specific preferences.</p></a>
@@ -70,7 +71,7 @@ async function loadMyOrders(){
       const type=order.items&&order.items[0]&&order.items[0].type;
       const total=type==='b2b'?'$'+Number(order.total||0).toFixed(2):'Rs. '+Number(order.total||0).toLocaleString('en-PK');
       const date=order.createdAt?new Date(order.createdAt).toLocaleDateString():'';
-      return `<article style="padding:14px 0;border-bottom:1px solid #edf0f4;"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;"><strong>${escHtml(order.orderNumber||order.id||'Order')}</strong><strong>${escHtml(order.status||'pending')}</strong></div><p style="margin:6px 0;color:#667085;">${items}</p><p style="margin:0;color:#667085;">${date} · ${escHtml(order.paymentMethod||'')} · ${total}</p></article>`;
+      return `<article style="padding:14px 0;border-bottom:1px solid #edf0f4;"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;"><strong>${escHtml(order.orderNumber||order.id||'Order')}</strong><strong>${escHtml(order.status||'pending')} · Payment: ${escHtml(order.paymentStatus||'pending')}</strong></div><p style="margin:6px 0;color:#667085;">${items}</p><p style="margin:0;color:#667085;">${date} · ${escHtml(order.paymentMethod||'')} · ${total}</p></article>`;
     }).join('');
   }catch(error){host.textContent=error.message||'Could not load your orders.';}
 }

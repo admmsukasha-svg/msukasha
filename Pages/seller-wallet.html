@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C2C Seller Wallet | msukasha</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../style.css?v=host-grotesk-20261213e">
+  <style>
+    .wallet-wrap{max-width:1120px;margin:32px auto 64px}
+    .wallet-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:22px 0}
+    .wallet-stat,.wallet-panel{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+    .wallet-stat strong{display:block;font-size:23px;margin-top:8px;color:var(--dark)}
+    .wallet-muted{color:var(--muted);font-size:13px}
+    .wallet-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    .wallet-form label{display:block;font-weight:600;margin-bottom:5px}
+    .wallet-form input,.wallet-form select{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border);border-radius:7px;font:inherit}
+    .wallet-scroll{overflow:auto}
+    .wallet-table{width:100%;border-collapse:collapse;min-width:650px}
+    .wallet-table th,.wallet-table td{text-align:left;padding:10px;border-bottom:1px solid var(--border);font-size:13px}
+    .wallet-table th{color:var(--muted)}
+    .wallet-status{min-height:20px;margin:10px 0 0;font-size:13px}
+  </style>
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+  <main class="container wallet-wrap">
+    <div class="breadcrumb"><a href="../index.html">Home</a><i class="fas fa-chevron-right"></i><a href="./my-account.html">My Account</a><i class="fas fa-chevron-right"></i><span>C2C Seller Wallet</span></div>
+    <h1>C2C Seller Wallet</h1>
+    <p class="wallet-muted">COD proceeds are credited only after delivery and collection are verified. No courier transfer is assumed.</p>
+    <p id="wallet-error" role="alert" class="wallet-status"></p>
+    <section class="wallet-stats" id="wallet-stats"><div class="wallet-stat">Loading wallet…</div></section>
+    <section class="wallet-panel" style="margin-bottom:20px">
+      <h2>Seller payout details</h2>
+      <p class="wallet-muted">Visible to you and authorized administrators processing a settlement.</p>
+      <form id="payout-form" class="wallet-form">
+        <div><label for="payout-method">Payout method</label><select name="payoutMethod" id="payout-method"><option value="">Choose a payout method</option><option value="bank_transfer">Bank transfer</option><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option></select></div>
+        <div data-bank-field><label for="bank-name">Bank name</label><input id="bank-name" name="bankName" maxlength="100"></div>
+        <div data-bank-field><label for="bank-holder">Account holder name</label><input id="bank-holder" name="bankAccountTitle" maxlength="120"></div>
+        <div data-bank-field><label for="iban">IBAN</label><input id="iban" name="iban" maxlength="34" autocomplete="off"></div>
+        <div data-bank-field><label for="bank-account">Account number (if no IBAN)</label><input id="bank-account" name="bankAccountNumber" maxlength="80" autocomplete="off"></div>
+        <div data-wallet-field><label for="wallet-holder">Mobile wallet account holder</label><input id="wallet-holder" name="walletAccountTitle" maxlength="120"></div>
+        <div data-wallet-field><label for="wallet-number">JazzCash / Easypaisa number</label><input id="wallet-number" name="walletNumber" maxlength="30" autocomplete="tel"></div>
+        <div style="align-self:end"><button class="btn-primary" type="submit">Save payout details</button></div>
+      </form>
+      <p id="payout-status" class="wallet-status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="wallet-panel">
+      <h2>Transaction history</h2>
+      <div class="wallet-scroll"><table class="wallet-table"><thead><tr><th>Date</th><th>Transaction</th><th>Order / reference</th><th>Status</th><th>Amount</th><th>Description</th></tr></thead><tbody id="wallet-transactions"><tr><td colspan="6">Loading transactions…</td></tr></tbody></table></div>
+    </section>
+    <section class="wallet-panel" style="margin-top:20px">
+      <h2>Settlement history</h2>
+      <div class="wallet-scroll"><table class="wallet-table"><thead><tr><th>Statement</th><th>Created</th><th>Status</th><th>Sales</th><th>Commission</th><th>Payable</th><th>Payment reference</th></tr></thead><tbody id="wallet-settlements"><tr><td colspan="7">Loading settlements…</td></tr></tbody></table></div>
+    </section>
+  </main>
+  <footer class="site-footer" id="site-footer"></footer>
+  <script src="../main.js"></script>
+  <script src="../api.js"></script>
+  <script>
+    (function(){
+      const error=document.getElementById('wallet-error');
+      const form=document.getElementById('payout-form');
+      const money=value=>'Rs. '+Number(value||0).toLocaleString('en-PK',{minimumFractionDigits:2,maximumFractionDigits:2});
+      const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+      function updatePayoutFields(){
+        const method=form.elements.payoutMethod.value;
+        form.querySelectorAll('[data-bank-field]').forEach(node=>node.hidden=method!=='bank_transfer');
+        form.querySelectorAll('[data-wallet-field]').forEach(node=>node.hidden=!['jazzcash','easypaisa'].includes(method));
+      }
+      function renderWallet(data){
+        const stats=data.stats||{};
+        const entries=[
+          ['Total Sales',stats.totalSales],['Total COD Sales',stats.totalCODSales],
+          ['Total Commission',stats.totalCommission],['Pending Commission',stats.pendingCommission],
+          ['Available Balance',stats.availableBalance],['Pending Settlement',stats.pendingSettlement],
+          ['Paid Amount',stats.paidAmount],['Returned Orders',stats.returnedOrders]
+        ];
+        document.getElementById('wallet-stats').innerHTML=entries.map(([label,value])=>`<div class="wallet-stat"><span class="wallet-muted">${label}</span><strong>${label==='Returned Orders'?Number(value||0):money(value)}</strong></div>`).join('');
+        const payout=data.payoutDetails||{};
+        for(const key of ['payoutMethod','bankName','bankAccountTitle','bankAccountNumber','iban','walletAccountTitle','walletNumber'])form.elements[key].value=payout[key]||'';
+        updatePayoutFields();
+        const host=document.getElementById('wallet-transactions');
+        host.innerHTML=(data.transactions||[]).map(row=>{
+          const date=row.createdAt?new Date(row.createdAt).toLocaleString():'—';
+          const reference=row.order?.orderNumber||row.settlement?.settlementNumber||row.transactionId;
+          return `<tr><td>${esc(date)}</td><td>${esc(row.type.replaceAll('_',' '))}</td><td>${esc(reference)}</td><td>${esc(row.status)}</td><td>${money(row.amount)}</td><td>${esc(row.description)}</td></tr>`;
+        }).join('')||'<tr><td colspan="6">No wallet transactions yet.</td></tr>';
+        document.getElementById('wallet-settlements').innerHTML=(data.settlements||[]).map(item=>`<tr>
+          <td>${esc(item.settlementNumber)}</td><td>${esc(item.createdAt?new Date(item.createdAt).toLocaleDateString():'—')}</td>
+          <td>${esc(item.status)}</td><td>${money(item.grossAmount)}</td><td>${money(item.commissionAmount)}</td>
+          <td>${money(item.payableAmount)}</td><td>${esc(item.paymentReference||'—')}${item.proofUrl?` · <a href="${esc(item.proofUrl)}" rel="noopener noreferrer" target="_blank">Proof</a>`:''}</td>
+        </tr>`).join('')||'<tr><td colspan="7">No settlement statements yet.</td></tr>';
+      }
+      form.elements.payoutMethod.addEventListener('change',updatePayoutFields);
+      form.addEventListener('submit',async event=>{
+        event.preventDefault();
+        const status=document.getElementById('payout-status');
+        const values=Object.fromEntries(new FormData(form).entries());
+        status.textContent='Saving payout details…';
+        try{
+          await apiUpdateProfile({settings:{seller:values}});
+          status.textContent='Payout details saved.';
+          status.style.color='#16803d';
+        }catch(e){status.textContent=e.message||'Could not save payout details.';status.style.color='#b42318';}
+      });
+      async function load(){
+        if(!getToken()){window.location.href='./login.html?next=seller-wallet.html';return;}
+        try{
+          const result=await apiFetch('/api/seller/wallet',{headers:authHeaders()});
+          renderWallet(result);
+        }catch(e){error.textContent=e.message||'Could not load wallet information.';error.style.color='#b42318';}
+      }
+      load();
+    })();
+  </script>
+</body>
+</html>

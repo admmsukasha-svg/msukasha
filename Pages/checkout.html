@@ -25,6 +25,7 @@
     .checkout-field label{display:block;margin-bottom:6px;font-weight:600}
     .checkout-field input,.checkout-field textarea,.checkout-field select{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--border);border-radius:7px;font:inherit}
     .checkout-method{display:block;border:1px solid var(--border);border-radius:8px;padding:12px;margin:9px 0;cursor:pointer}
+    .checkout-method[hidden]{display:none}
     .checkout-method:has(input:checked){border-color:var(--orange);background:var(--orange-light)}
     .checkout-method input{accent-color:var(--orange);margin-right:8px}
     .checkout-error{display:none;margin:0 0 16px;padding:12px;border:1px solid #efb5a9;border-radius:8px;background:#fff3f0;color:#9c2f19}
@@ -54,7 +55,7 @@
           <div class="checkout-field"><label for="shipping-address">Delivery address</label><textarea id="shipping-address" name="address" maxlength="300" rows="3" autocomplete="street-address" required></textarea></div>
 
           <h2 style="margin-top:24px">Payment method</h2>
-          <label class="checkout-method"><input type="radio" name="paymentMethod" value="cod" checked> Cash on delivery</label>
+          <label class="checkout-method" data-payment-method="cod"><input type="radio" name="paymentMethod" value="cod" checked> Cash on delivery <span class="checkout-note">C2C orders only.</span></label>
           <label class="checkout-method"><input type="radio" name="paymentMethod" value="bank_transfer"> Bank transfer</label>
           <label class="checkout-method"><input type="radio" name="paymentMethod" value="jazzcash"> JazzCash</label>
           <label class="checkout-method"><input type="radio" name="paymentMethod" value="easypaisa"> Easypaisa</label>
@@ -139,6 +140,17 @@
         updateTotals();
       }
 
+      function configurePaymentMethods(type) {
+        const codOption = form.querySelector('[data-payment-method="cod"]');
+        const codInput = form.querySelector('input[name="paymentMethod"][value="cod"]');
+        codOption.hidden = type !== 'c2c';
+        if (type !== 'c2c' && codInput.checked) {
+          form.querySelector('input[name="paymentMethod"][value="bank_transfer"]').checked = true;
+        } else if (type === 'c2c' && !form.querySelector('input[name="paymentMethod"]:checked')) {
+          codInput.checked = true;
+        }
+      }
+
       function updateTotals() {
         let total = 0;
         products.forEach((product, index) => {
@@ -192,6 +204,7 @@
           }
           checkout.items = products.map(product => ({ productId: String(product.id), qty: product.requestedQty }));
           const user = getUser() || {};
+          configurePaymentMethods(orderType);
           document.getElementById('checkout-shipping').textContent = formatMoney(0, orderType) + ' · not configured';
           document.getElementById('shipping-name').value = user.name || '';
           document.getElementById('shipping-phone').value = user.phone || '';
