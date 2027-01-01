@@ -285,30 +285,56 @@ function getCart() {
 }
 function saveCart(cart) {
   localStorage.setItem('msukasha_cart', JSON.stringify(cart));
+  window.dispatchEvent(new CustomEvent('msukasha:cart-updated'));
 }
 function updateCartCount() {
   const cart = getCart();
   const el = document.getElementById('cart-count');
   if (el) {
-    el.textContent = cart.length > 0 ? cart.length : '';
-    el.style.cssText = cart.length > 0
+    const count = cart.reduce((total, item) => total + (Number(item.qty) || 1), 0);
+    el.textContent = count > 0 ? count : '';
+    el.style.cssText = count > 0
       ? 'background:var(--orange);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;'
       : '';
   }
 }
-function addToCart(product) {
+function addToCart(product, quantity) {
+  const id = String(product && (product.id || product._id) || '');
+  const moq = product && product.type === 'b2b' ? Math.max(1, Number(product.moq) || 1) : 1;
+  const stock = Number(product && product.stock);
+  if (!product || !product.remote || !/^[a-f\d]{24}$/i.test(id)) {
+    showToast('This featured listing is not connected to active seller inventory.', 'error');
+    return false;
+  }
+  if (!Number.isSafeInteger(stock) || stock < moq) {
+    showToast('This product is currently out of stock.', 'error');
+    return false;
+  }
+  const requested = quantity === undefined ? moq : Number(quantity);
+  if (!Number.isSafeInteger(requested) || requested < moq) {
+    showToast(`Minimum order quantity is ${moq}.`, 'error');
+    return false;
+  }
   const cart = getCart();
-  const existing = cart.find(i => i.id === product.id);
-  if (existing) { existing.qty = (existing.qty || 1) + 1; }
-  else { cart.push({ ...product, qty: 1 }); }
+  const existing = cart.find(i => String(i.id) === id);
+  const nextQty = (existing ? Number(existing.qty) || moq : 0) + requested;
+  if (nextQty > stock) {
+    showToast(`Only ${stock} units are available.`, 'error');
+    return false;
+  }
+  if (existing) Object.assign(existing, product, { id, qty: nextQty });
+  else cart.push({ ...product, id, qty: requested, moq });
   saveCart(cart);
   updateCartCount();
   showToast('Added to cart!', 'success');
+  if (typeof syncCartToDB === 'function') syncCartToDB();
+  return true;
 }
 function removeFromCart(id) {
   let cart = getCart().filter(i => i.id !== id);
   saveCart(cart);
   updateCartCount();
+  if (typeof syncCartToDB === 'function') syncCartToDB();
 }
 function getCartTotal() {
   return getCart().reduce((sum, i) => sum + (parseFloat(i.price) || 0) * (i.qty || 1), 0);
@@ -502,16 +528,67 @@ function msImgTag(p) {
 function goToDetail(id, type) {
   window.location.href = `${getPageBase()}product-detail.html?id=${encodeURIComponent(id)}&type=${encodeURIComponent(type || '')}`;
 }
-function msCart(id) {
-  const p = getProductById(id);
-  if (p) {
-    addToCart({ id: p.id, name: p.short, price: p.price, type: p.type, img: msImg(p) });
-    return;
+function msIsPurchasable(product) {
+  return !!(product && product.remote && /^[a-f\d]{24}$/i.test(String(product.id || product._id || '')));
+}
+async function msResolvePurchaseProduct(id) {
+  if (!msIsPurchasable({ id, remote: true }) || typeof apiGetProduct !== 'function') {
+    throw new Error('This featured listing is not connected to active seller inventory.');
   }
-  if (typeof apiGetProduct !== 'function') return;
-  apiGetProduct(id).then(({ product }) => {
-    addToCart({ id: product.id || product._id, name: product.short || product.name, price: product.price, type: product.type, img: product.img });
-  }).catch(error => showToast(error.message || 'Could not add this product to your cart.', 'error'));
+  const result = await apiGetProduct(id);
+  const product = result.product;
+  const resolvedId = product && (product.id || product._id);
+  if (!product || String(resolvedId) !== String(id)) throw new Error('This listing is no longer available.');
+  return {
+    ...product,
+    id: String(resolvedId),
+    short: product.short || product.name,
+    remote: true
+  };
+}
+function msSetActionLoading(button, label) {
+  if (!button) return () => {};
+  const original = button.innerHTML;
+  button.disabled = true;
+  button.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${label}`;
+  return () => {
+    if (!button.isConnected) return;
+    button.disabled = false;
+    button.innerHTML = original;
+  };
+}
+async function msCart(id, button) {
+  const restore = msSetActionLoading(button, 'Adding…');
+  try {
+    const product = await msResolvePurchaseProduct(id);
+    const minimum = product.type === 'b2b' ? Math.max(1, Number(product.moq) || 1) : 1;
+    addToCart({
+      id: product.id, name: product.short, price: product.price, type: product.type,
+      img: msImg(product), moq: product.moq, stock: product.stock, remote: true
+    }, minimum);
+  } catch (error) {
+    showToast(error.message || 'Could not add this product to your cart.', 'error');
+  } finally {
+    restore();
+  }
+}
+async function msBuyNow(id, button) {
+  const restore = msSetActionLoading(button, 'Loading…');
+  try {
+    const product = await msResolvePurchaseProduct(id);
+    const minimum = product.type === 'b2b' ? Math.max(1, Number(product.moq) || 1) : 1;
+    if (!Number.isSafeInteger(Number(product.stock)) || Number(product.stock) < minimum) {
+      throw new Error('This product is currently out of stock.');
+    }
+    sessionStorage.setItem('msukasha_pending_checkout', JSON.stringify({
+      source: 'direct',
+      items: [{ productId: product.id, qty: minimum }]
+    }));
+    window.location.href = `${getPageBase()}checkout.html`;
+  } catch (error) {
+    showToast(error.message || 'Could not start checkout.', 'error');
+    restore();
+  }
 }
 function msWish(id) {
   const p = getProductById(id);
@@ -544,11 +621,18 @@ function msProductCard(p) {
   const storeUrl = sellerId
     ? `<a href="${getPageBase()}store.html?id=${encodeURIComponent(sellerId)}" class="card-seller-link" onclick="event.stopPropagation()">${escHtml(p.seller.companyName || p.seller.name || 'View store')}</a>`
     : '';
+  const purchaseable = msIsPurchasable(p);
+  const minimum = b2b ? Math.max(1, Number(p.moq) || 1) : 1;
+  const available = purchaseable && Number(p.stock) >= minimum;
+  const unavailableTitle = purchaseable ? 'This product is out of stock.' : 'Only active seller listings can be purchased online.';
+  const addButton = `<button class="card-btn" ${available ? `onclick="event.stopPropagation();msCart('${p.id}',this)"` : `disabled title="${unavailableTitle}"`}>Add to Cart</button>`;
+  const buyButton = `<button class="card-btn solid card-btn-wide" ${available ? `onclick="event.stopPropagation();msBuyNow('${p.id}',this)"` : `disabled title="${unavailableTitle}"`}>Buy Now</button>`;
   const footer = b2b
     ? `<a href="${inquiryUrl}" class="card-btn" onclick="event.stopPropagation()">Inquire Now</a>
-       <button class="card-btn solid" onclick="event.stopPropagation();msCart('${p.id}')">Buy Now</button>`
+       ${addButton}${buyButton}`
     : `<a href="${inquiryUrl}" class="card-btn" onclick="event.stopPropagation()">Message Seller</a>
-       <a href="${inquiryUrl}" class="card-btn solid" onclick="event.stopPropagation()">Contact Seller</a>`;
+       <a href="${inquiryUrl}" class="card-btn" onclick="event.stopPropagation()">Contact Seller</a>
+       ${buyButton}`;
   return `
   <div class="product-card zone-${p.type}" onclick="goToDetail('${p.id}','${p.type}')">
     <div class="card-img">

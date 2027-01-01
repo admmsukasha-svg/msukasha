@@ -98,16 +98,20 @@
     });
     if (params.get('accountType') === 'seller' || next === 'seller-dashboard.html') accountType.value = 'seller';
 
-    const returnTo = next === 'payment.html'
-      ? './payment.html'
-      : next === 'messages.html'
-        ? './messages.html?' + ['recipientId', 'recipientName', 'productName']
+    const returnTo = (() => {
+      if (next === 'checkout.html') return './checkout.html';
+      if (next === 'payment.html') return './payment.html';
+      if (next === 'track-order.html') return './track-order.html';
+      if (next === 'messages.html') {
+        const query = ['recipientId', 'recipientName', 'productName']
           .filter((key) => params.has(key))
           .map((key) => encodeURIComponent(key) + '=' + encodeURIComponent(params.get(key)))
-          .join('&')
-        : next === 'seller-dashboard.html'
-          ? './seller-dashboard.html'
-          : './my-account.html';
+          .join('&');
+        return './messages.html?' + query;
+      }
+      if (next === 'seller-dashboard.html') return './seller-dashboard.html';
+      return './my-account.html';
+    })();
 
     let pendingAdEmail = '';
     let registering = params.get('mode') === 'register';

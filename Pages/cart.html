@@ -26,44 +26,132 @@
 <script src="../main.js"></script>
 <script src="../api.js"></script>
 <script>
-function msRenderCart(){
+let msCartRefreshing = false;
+function msRenderCart() {
   const cart = getCart();
   const root = document.getElementById('cart-root');
   if (!cart.length) {
     root.innerHTML = '<div class="empty-state"><i class="fas fa-shopping-cart"></i><h3>Your cart is empty</h3><p>Browse wholesale listings and add products to your cart.</p><a href="./shop.html" class="btn-primary">Browse listings</a></div>';
     return;
   }
-  const rows = cart.map(function(i){
+  const rows = cart.map(function(i) {
     const p = getProductById(i.id);
-    const img = p ? msImgTag(p) : '';
+    const img = p ? msImgTag(p) : (i.img ? '<img src="' + escHtml(i.img) + '" alt="" onerror="this.remove()">' : '');
     const icon = p ? p.icon : 'fa-box';
-    const unit = (i.type === 'b2b') ? ('$'+Number(i.price).toFixed(2)+'/pc') : ('Rs. '+Number(i.price).toLocaleString('en-PK'));
-    const lineTotal = (i.type === 'b2b') ? ('$'+(i.price*(i.qty||1)).toFixed(2)) : ('Rs. '+(i.price*(i.qty||1)).toLocaleString('en-PK'));
+    const quantity = Number(i.qty) || 1;
+    const step = i.type === 'b2b' ? Math.max(1, Number(i.moq) || 1) : 1;
+    const stock = Number(i.stock) || 0;
+    const unit = i.type === 'b2b' ? ('$' + Number(i.price).toFixed(2) + '/' + escHtml(i.unit || 'pc')) : ('Rs. ' + Number(i.price).toLocaleString('en-PK'));
+    const lineTotal = i.type === 'b2b' ? ('$' + (i.price * quantity).toFixed(2)) : ('Rs. ' + (i.price * quantity).toLocaleString('en-PK'));
+    const activeId = /^[a-f\d]{24}$/i.test(String(i.id));
     return '<div class="cart-row">'
       + '<div class="cart-thumb"><i class="fas '+icon+'"></i>'+img+'</div>'
       + '<div><p class="cart-name">'+escHtml(i.name)+'</p><p class="cart-unit">'+unit+'</p>'
-      + '<div class="qty"><button onclick="msQty(\''+i.id+'\',-1)">−</button><span>'+(i.qty||1)+'</span><button onclick="msQty(\''+i.id+'\',1)">+</button></div></div>'
+      + (i.type === 'b2b' ? '<p class="cart-unit">Minimum order: ' + step + ' ' + escHtml(i.unit || 'pc') + '</p>' : '')
+      + (!activeId ? '<p class="cart-unit" style="color:#a93a17;">This featured item has no active seller inventory.</p>' : '')
+      + '<div class="qty"><button aria-label="Decrease quantity" '+(quantity <= step ? 'disabled' : '')+' onclick="msQty(\''+i.id+'\',-1)">−</button><span>'+quantity+'</span><button aria-label="Increase quantity" '+(quantity >= stock ? 'disabled' : '')+' onclick="msQty(\''+i.id+'\',1)">+</button></div></div>'
       + '<div class="cart-side"><div class="cart-sub">'+lineTotal+'</div><button class="link-danger" onclick="removeFromCart(\''+i.id+'\');msRenderCart();">Remove</button></div>'
       + '</div>';
   }).join('');
-  const total = cart.reduce(function(s,i){return s+(i.price*(i.qty||1));},0);
+  const itemCount = cart.reduce(function(s,i){return s+(Number(i.qty)||1);},0);
+  const allOrderable = cart.every(function(i){return /^[a-f\d]{24}$/i.test(String(i.id));});
+  const types = Array.from(new Set(cart.map(function(i){return i.type;})));
+  const subtotals = types.map(function(type) {
+    const total = cart.filter(function(i){return i.type === type;})
+      .reduce(function(sum,i){return sum+(Number(i.price||0)*(Number(i.qty)||1));},0);
+    const currency = type === 'b2b' ? '$' + total.toFixed(2) : 'Rs. ' + total.toLocaleString('en-PK');
+    return '<div class="sum-row"><span>'+(type === 'b2b' ? 'B2B subtotal' : 'C2C subtotal')+'</span><strong>'+currency+'</strong></div>';
+  }).join('');
+  const checkoutButtons = types.map(function(type) {
+    const label = types.length > 1 ? 'Checkout ' + (type === 'b2b' ? 'B2B' : 'C2C') : 'Checkout';
+    return '<button '+(!allOrderable ? 'disabled title="Remove unavailable featured listings before checkout."' : 'onclick="msCheckoutFromCart(\''+type+'\')"')+' class="btn-primary" style="justify-content:center;width:100%;border:0;cursor:pointer;"><i class="fas fa-lock"></i> '+label+'</button>';
+  }).join('');
   root.innerHTML = '<div class="cart-layout">'
     + '<div class="card" style="padding:8px 22px;">'+rows+'</div>'
     + '<div class="card summary-card"><h3>Order Summary</h3>'
-    + '<div class="sum-row"><span>Items</span><strong>'+cart.length+'</strong></div>'
-    + '<div class="sum-row sum-total"><span>Estimated total</span><strong>Rs./$ '+total.toLocaleString('en-PK')+'</strong></div>'
-    + '<button onclick="showToast(\'Checkout is coming soon — contact us on WhatsApp to complete this order.\',\'info\')" class="btn-primary" style="justify-content:center;width:100%;border:0;cursor:pointer;"><i class="fas fa-lock"></i> Checkout</button>'
+    + '<div class="sum-row"><span>Items</span><strong>'+itemCount+'</strong></div>'
+    + subtotals
+    + (!allOrderable ? '<p class="cart-unit" style="color:#a93a17;">Remove featured items that are not connected to a seller inventory to continue.</p>' : '')
+    + checkoutButtons
     + '<a href="./shop.html" class="btn-outline" style="justify-content:center;">Continue shopping</a>'
     + '</div></div>';
 }
-function msQty(id, delta){
+async function msRefreshCartProducts(force) {
+  if (msCartRefreshing || typeof apiGetProduct !== 'function') return;
+  const cached = getCart();
+  const candidates = cached.filter(function(item) {
+    const remoteId = /^[a-f\d]{24}$/i.test(String(item.id));
+    const hasInventory = Number.isSafeInteger(Number(item.stock)) && Number.isSafeInteger(Number(item.moq));
+    return remoteId && (force || !hasInventory);
+  });
+  if (!candidates.length) return;
+  msCartRefreshing = true;
+  let changed = false;
+  let failed = false;
+  await Promise.all(candidates.map(async function(item) {
+    try {
+      const result = await apiGetProduct(item.id);
+      const product = result.product;
+      const current = getCart().find(function(entry){return String(entry.id) === String(item.id);});
+      if (!current || !product) return;
+      Object.assign(current, {
+        id: String(product.id || product._id),
+        name: product.short || product.name,
+        price: product.price,
+        type: product.type,
+        img: msImg(product),
+        unit: product.unit,
+        moq: product.moq,
+        stock: product.stock,
+        remote: true
+      });
+      changed = true;
+    } catch (error) {
+      failed = true;
+    }
+  }));
+  if (changed) {
+    saveCart(getCart());
+    updateCartCount();
+    if (typeof syncCartToDB === 'function') syncCartToDB();
+  }
+  if (failed) showToast('Some cart listings could not be refreshed. Check availability again at checkout.', 'error');
+  msCartRefreshing = false;
+  msRenderCart();
+}
+function msQty(id, delta) {
   const cart = getCart();
   const item = cart.find(function(i){return i.id===id;});
   if (!item) return;
-  item.qty = Math.max(1, (item.qty||1)+delta);
-  saveCart(cart); updateCartCount(); msRenderCart();
+  const minimum = item.type === 'b2b' ? Math.max(1, Number(item.moq) || 1) : 1;
+  const next = (Number(item.qty) || minimum) + delta * minimum;
+  const stock = Number(item.stock) || 0;
+  if (next < minimum || next > stock) return;
+  item.qty = next;
+  saveCart(cart);
+  updateCartCount();
+  if (typeof syncCartToDB === 'function') syncCartToDB();
+  msRenderCart();
 }
-document.addEventListener("DOMContentLoaded", msRenderCart);
+function msCheckoutFromCart(type) {
+  const cart = getCart().filter(function(item){return !type || item.type === type;});
+  if (!cart.length) {
+    showToast('There are no items of this type in your cart.', 'error');
+    return;
+  }
+  sessionStorage.setItem('msukasha_pending_checkout', JSON.stringify({
+    source: 'cart',
+    type: type || cart[0].type,
+    items: cart.map(function(item){return {productId: String(item.id), qty: Number(item.qty) || 1};})
+  }));
+  window.location.href = './checkout.html';
+}
+document.addEventListener('DOMContentLoaded', msRenderCart);
+document.addEventListener('DOMContentLoaded', function(){msRefreshCartProducts(true);});
+window.addEventListener('msukasha:cart-updated', function(){
+  msRenderCart();
+  msRefreshCartProducts(false);
+});
 </script>
 </body>
 </html>

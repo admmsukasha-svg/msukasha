@@ -380,16 +380,21 @@ button{font-family:inherit;}
 .card-price small{font-size:11px;font-weight:500;color:var(--muted);}
 .card-moq,.card-location{font-size:12px;color:var(--muted);margin:4px 0 0;}
 .card-location i,.card-moq i{margin-right:5px;}
-.card-footer{display:flex;border-top:1px solid var(--border);margin-top:12px;}
-.card-btn{flex:1;text-align:center;padding:11px 0;font-size:12.5px;font-weight:600;color:var(--muted);border:0;border-right:1px solid var(--border);background:transparent;cursor:pointer;}
+.card-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--border);margin-top:12px;}
+.card-btn{min-width:0;text-align:center;padding:11px 4px;font-size:12.5px;font-weight:600;color:var(--muted);border:0;border-bottom:1px solid var(--border);background:transparent;cursor:pointer;}
+.card-btn:nth-child(odd):not(.card-btn-wide){border-right:1px solid var(--border);}
+.card-btn-wide{grid-column:1/-1;}
 .card-btn:last-child{border-right:0;}
 .card-btn:hover{background:var(--bg);}
+.card-btn:disabled{opacity:.5;cursor:not-allowed;}
+.card-btn:disabled:hover{background:transparent;}
 .card-seller-link{display:inline-flex;margin-top:8px;color:var(--teal-dark);font-size:12px;font-weight:600;}
 .card-seller-link:hover{text-decoration:underline;}
 .zone-b2b .card-btn.solid{background:var(--orange);color:#fff;}
 .zone-b2b .card-btn.solid:hover{background:var(--orange-dark);}
 .zone-c2c .card-btn.solid{background:var(--teal);color:#fff;}
 .zone-c2c .card-btn.solid:hover{background:var(--teal-dark);}
+.card-btn-wide:last-child{border-bottom:0;}
 
 /* ── ADVERTISING BOX (also rendered by main.js) ── */
 .msukasha-ad-box{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:36px 40px;border-radius:18px;background:linear-gradient(120deg,var(--navy),var(--navy-2));color:#fff;overflow:hidden;position:relative;flex-wrap:wrap;}
@@ -596,6 +601,7 @@ a.feature-card .more{display:inline-block;margin-top:12px;font-size:13px;font-we
 .meta-list span{color:var(--muted);}
 .meta-list strong{color:var(--dark);text-align:right;}
 .detail-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;}
+.detail-actions button:disabled{opacity:.55;cursor:not-allowed;}
 .zone-c2c .btn-primary{background:var(--teal);}
 .zone-c2c .btn-primary:hover{background:var(--teal-dark);}
 

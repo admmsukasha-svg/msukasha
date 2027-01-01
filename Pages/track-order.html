@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Track Order | msukasha</title>
-<meta name="description" content="Track your msukasha wholesale order">
+<meta name="description" content="Track your msukasha B2B or C2C marketplace order">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="../style.css?v=host-grotesk-20261213e">
 </head>
@@ -17,7 +17,7 @@
     <div class="container">
       <div class="breadcrumb"><a href="../index.html">Home</a><i class="fas fa-chevron-right"></i><span>Track Order</span></div>
       <h1>Track Your Order</h1>
-      <p>Enter your order reference to check the current status of a wholesale order.</p>
+      <p>Enter your order reference to check the current status of a marketplace order.</p>
       
     </div>
   </section>
@@ -42,10 +42,33 @@
 <script src="../main.js"></script>
 <script src="../api.js"></script>
 <script>
-document.getElementById('track-form').addEventListener('submit', function(e){
-  e.preventDefault();
-  document.getElementById('track-result').innerHTML =
-    '<div class="callout"><strong>Order tracking is coming soon.</strong> Once the backend order system is connected, live status for order <strong>'+escHtml(document.getElementById('t-id').value)+'</strong> will appear here. In the meantime, message us on <a href="https://wa.me/15559305251" target="_blank" rel="noopener">WhatsApp</a> with your order reference.</div>';
+document.addEventListener('DOMContentLoaded', function(){
+  const form=document.getElementById('track-form');
+  const result=document.getElementById('track-result');
+  const user=getUser();
+  if(!getToken()||!user){
+    form.hidden=true;
+    result.innerHTML='<div class="callout">Sign in to track your orders. <a href="./login.html?next=track-order.html">Sign in</a></div>';
+    return;
+  }
+  document.getElementById('t-email').value=user.email||'';
+  form.addEventListener('submit',async function(event){
+    event.preventDefault();
+    result.textContent='Looking up your order…';
+    const reference=document.getElementById('t-id').value.trim().toLowerCase();
+    const email=document.getElementById('t-email').value.trim().toLowerCase();
+    if(email!==(user.email||'').trim().toLowerCase()){
+      result.textContent='Enter the email address associated with your signed-in account.';
+      return;
+    }
+    try{
+      const orders=await apiGetMyOrders();
+      const order=orders.find(item=>String(item.orderNumber||'').toLowerCase()===reference);
+      if(!order){result.textContent='No order with that reference was found in your account.';return;}
+      const items=(order.items||[]).map(item=>`${escHtml(item.name||'Product')} × ${Number(item.qty)||1}`).join(', ');
+      result.innerHTML='<div class="callout"><strong>Order '+escHtml(order.orderNumber||'')+'</strong><p>Status: '+escHtml(order.status||'pending')+'</p><p>'+items+'</p></div>';
+    }catch(error){result.textContent=error.message||'Could not load your order status.';}
+  });
 });
 </script>
 </body>

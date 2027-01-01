@@ -15,10 +15,13 @@ Deployed at: **https://msukasha.com**
 - Trade Assurance buyer protection program
 - Verified Supplier directory
 - Full shopping cart and checkout flow
+- B2B MOQ-aware cart and direct checkout, plus direct C2C checkout for active seller listings
 - Seller dashboard and ad management
 - Built-in messaging system
 - Order tracking
 - Responsive design — mobile, tablet, desktop
+
+Purchasing is enabled for active seller-backed listings with available inventory. Featured static catalog entries remain browse/contact-only until an owner publishes them as database listings.
 
 ## Tech Stack
 

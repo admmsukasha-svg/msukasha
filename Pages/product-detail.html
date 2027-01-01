@@ -47,7 +47,8 @@ document.addEventListener("DOMContentLoaded", async function(){
         short: item.short || item.name,
         icon: 'fa-box',
         fallback: item.fallback || '',
-        seller: item.seller
+        seller: item.seller,
+        remote: true
       };
     } catch (error) {
       root.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-triangle-exclamation"></i><h3>Listing could not be loaded</h3><p>' + escHtml(error.message) + '</p><a href="./shop.html" class="btn-primary">Back to shop</a></div>';
@@ -77,9 +78,17 @@ document.addEventListener("DOMContentLoaded", async function(){
   });
   if (!sellerId) messageQuery.delete('recipientId');
   const messageUrl = './messages.html?' + messageQuery.toString();
+  const purchaseable = msIsPurchasable(p);
+  const minimum = b2b ? Math.max(1, Number(p.moq) || 1) : 1;
+  const available = purchaseable && Number(p.stock) >= minimum;
+  const unavailable = purchaseable ? 'This product is out of stock.' : 'Only active seller listings can be purchased online.';
+  const addToCartButton = b2b
+    ? '<button class="btn-outline" ' + (available ? 'onclick="msCart(\''+p.id+'\',this)"' : 'disabled title="'+unavailable+'"') + '><i class="fas fa-cart-plus"></i> Add to Cart</button>'
+    : '';
+  const buyNowButton = '<button class="btn-primary" ' + (available ? 'onclick="msBuyNow(\''+p.id+'\',this)"' : 'disabled title="'+unavailable+'"') + '><i class="fas fa-bolt"></i> Buy Now</button>';
   const actions = b2b
-    ? '<a href="' + messageUrl + '" class="btn-outline"><i class="fas fa-comment-dots"></i> Inquire Now</a><button class="btn-primary" onclick="msCart(\''+p.id+'\')"><i class="fas fa-cart-plus"></i> Buy Now</button>'
-    : '<a href="' + messageUrl + '" class="btn-outline"><i class="fas fa-comment-dots"></i> Message Seller</a><a href="' + messageUrl + '" class="btn-primary"><i class="fas fa-video"></i> Request Video Call</a>';
+    ? '<a href="' + messageUrl + '" class="btn-outline"><i class="fas fa-comment-dots"></i> Inquire Now</a>' + addToCartButton + buyNowButton
+    : '<a href="' + messageUrl + '" class="btn-outline"><i class="fas fa-comment-dots"></i> Message Seller</a><a href="' + messageUrl + '" class="btn-outline"><i class="fas fa-video"></i> Request Video Call</a>' + buyNowButton;
 
   root.innerHTML = `
     <div class="detail-visual zone-${p.type}">
