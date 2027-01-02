@@ -148,6 +148,7 @@ function getFooterHtml(pageBase, rootBase) {
     &copy; 2026 msukasha.com &mdash; Empowering Trade Across Pakistan. All rights reserved.
     <a href="${pageBase}ad-analytics.html">Ad Analytics</a>
     ${getUser() && getUser().role === 'admin' && String(getUser().email || '').toLowerCase() === 'majid@msukasha.com' ? `<a href="${pageBase}admin_ads.html">Ad Management</a>` : ''}
+         ${getUser() && getUser().role === 'admin' && String(getUser().email || '').toLowerCase() === 'majid@msukasha.com' ? `<a href="${pageBase}admin-partnerships.html">Partnership Management</a>` : ''}
   </div>
 </div>
 `;
@@ -271,9 +272,17 @@ function updateAuthButton() {
     adminLink.className = 'hdr-btn';
     adminLink.href = `${base}admin-products.html`;
     adminLink.innerHTML = '<i class="fas fa-shield-alt"></i><span>Admin Products</span>';
+    const partnershipLink = document.createElement('a');
+    partnershipLink.id = 'admin-partnerships-link';
+    partnershipLink.className = 'hdr-btn';
+    partnershipLink.href = `${base}admin-partnerships.html`;
+    partnershipLink.innerHTML = '<i class="fas fa-handshake"></i><span>Partnerships</span>';
+    actions.insertBefore(partnershipLink, btn);
     actions.insertBefore(adminLink, btn);
-  } else if (!isOwnerAdmin && adminLink) {
-    adminLink.remove();
+  } else if (!isOwnerAdmin) {
+    if (adminLink) adminLink.remove();
+    const partnershipLink = document.getElementById('admin-partnerships-link');
+    if (partnershipLink) partnershipLink.remove();
   }
 }
 
