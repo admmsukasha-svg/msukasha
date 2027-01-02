@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partnership Management | MSUKASHA Admin</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="../style.css?v=host-grotesk-20261213e">
+<style>
+.pm-wrap{max-width:1400px;margin:32px auto;padding:0 22px 60px}.pm-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}.pm-head h1{margin:0}.pm-muted{color:#667085}.pm-stats{display:grid;grid-template-columns:repeat(6,minmax(125px,1fr));gap:12px;margin:20px 0}.pm-stat,.pm-panel{background:#fff;border:1px solid #e7eaf0;border-radius:14px;padding:16px}.pm-stat b{display:block;font-size:25px;margin-top:7px}.pm-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.pm-toolbar input,.pm-toolbar select,.pm-panel input,.pm-panel select,.pm-panel textarea{border:1px solid #d7dce5;border-radius:9px;padding:10px 12px;font:inherit}.pm-toolbar input{flex:1;min-width:220px}.pm-table-wrap{overflow:auto}.pm-table{width:100%;border-collapse:collapse;min-width:850px}.pm-table th,.pm-table td{text-align:left;padding:12px;border-bottom:1px solid #edf0f4;vertical-align:top}.pm-table th{font-size:12px;text-transform:uppercase;color:#667085}.pm-table td{font-size:14px}.pm-btn{border:0;border-radius:8px;padding:8px 11px;cursor:pointer;font-weight:600;background:#eef2f7;color:#172033}.pm-btn.primary{background:#182b49;color:white}.pm-status{display:inline-block;border-radius:20px;padding:4px 9px;font-size:12px;background:#eef2f7}.pm-status.approved{background:#e7f7ed;color:#18713a}.pm-status.rejected{background:#fdecec;color:#a52a2a}.pm-status.in_progress{background:#fff4dc;color:#8a5a00}.pm-detail{display:none;margin-top:16px}.pm-detail.open{display:block}.pm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pm-field{padding:10px;background:#f8fafc;border-radius:9px;overflow-wrap:anywhere}.pm-field small{display:block;color:#667085;margin-bottom:4px}.pm-error{color:#b42318}.pm-empty{text-align:center;padding:30px;color:#667085}@media(max-width:900px){.pm-stats{grid-template-columns:repeat(3,1fr)}}@media(max-width:560px){.pm-stats{grid-template-columns:repeat(2,1fr)}.pm-grid{grid-template-columns:1fr}}
+</style></head>
+<body><header class="site-header" id="site-header"></header>
+<main class="pm-wrap">
+ <div class="pm-head"><div><p class="pm-muted" style="margin:0 0 5px">OWNER-ONLY CONTROL PANEL</p><h1><i class="fa-solid fa-handshake"></i> Partnership Management</h1><p class="pm-muted">Complete register of partnership applications, contact details, business information and admin decisions.</p></div><button class="pm-btn primary" onclick="loadPartnerships()"><i class="fa-solid fa-rotate"></i> Refresh records</button></div>
+ <p id="pm-access" class="pm-muted">Checking administrator access…</p>
+ <section id="pm-content" hidden>
+  <div class="pm-stats" id="pm-stats"></div>
+  <div class="pm-toolbar"><input id="pm-search" placeholder="Search company, contact, email, phone or partnership type"><select id="pm-filter"><option value="">All statuses</option><option value="new">New</option><option value="in_progress">In progress</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="done">Completed</option></select><button class="pm-btn primary" onclick="loadPartnerships()">Search</button></div>
+  <div class="pm-panel"><div class="pm-table-wrap"><table class="pm-table"><thead><tr><th>Received</th><th>Company / Contact</th><th>Partnership</th><th>Email / Phone</th><th>Status</th><th>Action</th></tr></thead><tbody id="pm-rows"></tbody></table></div></div>
+  <section id="pm-detail" class="pm-panel pm-detail"></section>
+ </section>
+</main><footer class="site-footer" id="site-footer"></footer>
+<script src="../main.js"></script><script src="../api.js"></script>
+<script>
+const OWNER_EMAIL='majid@msukasha.com';
+let currentRecords=[];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pretty=v=>String(v||'').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
+function ownerOK(){const u=typeof getUser==='function'?getUser():null;return !!(getToken()&&u&&u.role==='admin'&&String(u.email||'').toLowerCase()===OWNER_EMAIL);}
+async function loadPartnerships(){
+ if(!ownerOK()){document.getElementById('pm-access').textContent='Access denied. Sign in with the authorized owner administrator account.';return;}
+ const status=document.getElementById('pm-filter').value,q=document.getElementById('pm-search').value.trim();
+ const params=new URLSearchParams();if(status)params.set('status',status);if(q)params.set('q',q);
+ try{
+  const data=await apiFetch('/api/admin/partnerships?'+params.toString(),{headers:authHeaders()});
+  currentRecords=data.submissions||[];
+  const t=data.totals||{};document.getElementById('pm-stats').innerHTML=[['Total',t.all||0],['New',t.new||0],['In progress',t.in_progress||0],['Approved',t.approved||0],['Rejected',t.rejected||0],['Completed',t.done||0]].map(([l,v])=>`<div class="pm-stat"><span class="pm-muted">${l}</span><b>${v}</b></div>`).join('');
+  document.getElementById('pm-rows').innerHTML=currentRecords.length?currentRecords.map(r=>{const d=r.data||{};return `<tr><td>${new Date(r.createdAt).toLocaleString()}</td><td><strong>${esc(d.company||'—')}</strong><br>${esc(d.contact||r.name||'—')}</td><td>${esc(d.type||'—')}</td><td>${esc(r.email||'—')}<br>${esc(r.phone||'—')}</td><td><span class="pm-status ${esc(r.status)}">${pretty(r.status)}</span></td><td><button class="pm-btn" onclick="showDetail('${esc(r._id||r.id)}')">View / Manage</button></td></tr>`}).join(''):'<tr><td colspan="6" class="pm-empty">No partnership applications found.</td></tr>';
+  document.getElementById('pm-access').textContent='Authorized owner session · '+currentRecords.length+' matching record(s).';
+  document.getElementById('pm-content').hidden=false;
+ }catch(e){document.getElementById('pm-access').innerHTML='<span class="pm-error">Could not load partnership records: '+esc(e.message||e)+'</span>';}
+}
+function showDetail(id){
+ const r=currentRecords.find(x=>String(x._id||x.id)===String(id));if(!r)return;const d=r.data||{};
+ const detail=document.getElementById('pm-detail');detail.classList.add('open');
+ const fields=[['Application ID',r._id||r.id],['Company',d.company],['Contact person',d.contact||r.name],['Email',r.email],['Phone / WhatsApp',r.phone],['Partnership type',d.type],['Business details / message',d.message],['Submitted by user ID',r.user?._id||r.user||'Guest'],['Submitted at',new Date(r.createdAt).toLocaleString()],['Last updated',new Date(r.updatedAt).toLocaleString()],['Last reviewed by',r.reviewedBy?.name||r.reviewedBy?.email||'—'],['Reviewed at',r.reviewedAt?new Date(r.reviewedAt).toLocaleString():'—'] ];
+ detail.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Application details</h2><button class="pm-btn" onclick="document.getElementById('pm-detail').classList.remove('open')">Close</button></div><div class="pm-grid" style="margin:16px 0">${fields.map(([k,v])=>`<div class="pm-field"><small>${esc(k)}</small>${esc(v||'—')}</div>`).join('')}</div><label for="pm-status"><strong>Application status</strong></label><br><select id="pm-status" style="margin:8px 0 14px"><option value="new">New</option><option value="in_progress">In progress</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="done">Completed</option></select><br><label for="pm-notes"><strong>Internal admin notes</strong></label><textarea id="pm-notes" rows="4" style="width:100%;margin:8px 0 14px" maxlength="2000" placeholder="Add follow-up notes, decision details or next steps…">${esc(r.adminNotes||'')}</textarea><button class="pm-btn primary" onclick="saveDetail('${esc(id)}')">Save admin update</button><span id="pm-save-message" class="pm-muted" style="margin-left:10px"></span>`;
+ document.getElementById('pm-status').value=r.status||'new';detail.scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function saveDetail(id){
+ try{const body={status:document.getElementById('pm-status').value,adminNotes:document.getElementById('pm-notes').value};await apiFetch('/api/admin/partnerships/'+encodeURIComponent(id),{method:'PATCH',headers:authHeaders(),body:JSON.stringify(body)});document.getElementById('pm-save-message').textContent='Saved successfully.';await loadPartnerships();const updated=currentRecords.find(x=>String(x._id||x.id)===String(id));if(updated)showDetail(id);}
+ catch(e){document.getElementById('pm-save-message').textContent=e.message||'Save failed.';}
+}
+document.getElementById('pm-filter').addEventListener('change',loadPartnerships);
+document.getElementById('pm-search').addEventListener('keydown',e=>{if(e.key==='Enter')loadPartnerships()});
+document.addEventListener('DOMContentLoaded',loadPartnerships);
+</script></body></html>
